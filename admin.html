@@ -152,11 +152,12 @@ async function loadMaombi(force) {
     let tot45 = jumlaKuu - tot55;
     document.getElementById("jumla_mapato").innerHTML = `Tsh ${jumlaKuu.toLocaleString()}<div style="font-size:13px;color:#fff;margin-top:6px">Kampuni/Admin (45%): <b>Tsh ${tot45.toLocaleString()}</b> | Madereva (55%): <b>Tsh ${tot55.toLocaleString()}</b></div>`;
 
-    let drvListHtml = Object.values(hesabuDereva).map(x => {
+    let drvArr = Object.values(hesabuDereva);
+    let drvListHtml = drvArr.length === 0 ? "" : `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid #cbd5e1"><tr style="background:#0277bd;color:#fff;text-align:left"><th style="padding:8px">#</th><th style="padding:8px">Dereva</th><th style="padding:8px">Safari</th><th style="padding:8px">Jumla</th><th style="padding:8px">Yake (55%)</th><th style="padding:8px">Yako (45%)</th></tr>` + drvArr.map((x, i) => {
         let yake55 = Math.round(x.jumla * 0.55);
         let yako45 = x.jumla - yake55;
-        return `<div class="drv-earn"><b>🏍️ ${x.jina}</b> (${x.pikipiki}) — Safari: <b>${x.safari}</b><br>Jumla Aliyokusanya: <b>Tsh ${x.jumla.toLocaleString()}</b><br>Pesa ya Dereva (55%): <b style="color:#0277bd">Tsh ${yake55.toLocaleString()}</b> | Yako Admin (45%): <b style="color:#15803d">Tsh ${yako45.toLocaleString()}</b></div>`;
-    }).join("");
+        return `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:8px"><b>${i + 1}</b></td><td style="padding:8px"><b>${x.jina}</b><br><span style="color:#666;font-size:11px">${x.pikipiki}</span></td><td style="padding:8px">${x.safari}</td><td style="padding:8px">${x.jumla.toLocaleString()}</td><td style="padding:8px;color:#0277bd"><b>${yake55.toLocaleString()}</b></td><td style="padding:8px;color:#15803d"><b>${yako45.toLocaleString()}</b></td></tr>`;
+    }).join("") + `</table></div>`;
     document.getElementById("mapato_madereva").innerHTML = drvListHtml || "<p style='color:#666'>Bado hakuna dereva aliyesajiliwa.</p>";
     document.getElementById("mapato_list").innerHTML = mapatoHtml || "<p style='color:#666'>Bado hakuna malipo yaliyorekodiwa.</p>";
 }
