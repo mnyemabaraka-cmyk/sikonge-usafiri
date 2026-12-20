@@ -40,7 +40,8 @@ def pata_conn():
             kwenda TEXT,
             nauli INTEGER,
             hali TEXT,
-            dereva TEXT
+            dereva TEXT,
+            malipo_info TEXT DEFAULT ''
         )
     """)
     c.execute("""
@@ -66,6 +67,7 @@ def pata_conn():
     """)
     c.execute("ALTER TABLE madereva ADD COLUMN IF NOT EXISTS otp TEXT DEFAULT ''")
     c.execute("ALTER TABLE madereva ADD COLUMN IF NOT EXISTS amethibitishwa INTEGER DEFAULT 0")
+    c.execute("ALTER TABLE maombi ADD COLUMN IF NOT EXISTS malipo_info TEXT DEFAULT ''")
     conn.commit()
     c.close()
     return conn
@@ -210,12 +212,17 @@ def set_price(oid: int, b: BeiYaAdmin, x_pin: str = Header(default="")):
     conn.commit(); c.close(); conn.close()
     return {"ujumbe": f"Bei ya Tsh {b.nauli:,} imetumwa kwa abiria!"}
 
+class MalipoAbiria(BaseModel):
+    njia: str
+    muamala: str = ""
+
 @app.put("/abiria-kubali/{oid}")
-def passenger_accept(oid: int):
+def passenger_accept(oid: int, m: MalipoAbiria = None):
+    info = f"{m.njia} ({m.muamala})" if (m and m.muamala) else (m.njia if m else "Amekubali Bei")
     conn = pata_conn(); c = conn.cursor()
-    c.execute("UPDATE maombi SET hali = %s WHERE id = %s", ("Inasubiri Dereva", oid))
+    c.execute("UPDATE maombi SET hali = %s, malipo_info = %s WHERE id = %s", ("Inasubiri Dereva", info, oid))
     conn.commit(); c.close(); conn.close()
-    return {"ujumbe": "Umekubali nauli! Tunakuunganisha na dereva wa karibu..."}
+    return {"ujumbe": "Malipo yamethibitishwa! Tunakuunganisha na dereva wa karibu..."}
 
 @app.put("/abiria-kataa/{oid}")
 def passenger_reject(oid: int):

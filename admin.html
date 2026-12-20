@@ -165,7 +165,7 @@ async function loadMaombi(force) {
         let cls = subiriBei ? "card" : (subiriDrv ? "card card-wait" : "card card-ok");
         let fomuBei = subiriBei ? `<input type="number" id="bei_${m.id}" placeholder="Andika Nauli Tsh (mf. 2000)"><button class="action" onclick="tumaBei(${m.id})">Tuma Bei kwa Abiria</button>` : "";
         let fomuDrv = subiriDrv ? `<select id="drv_${m.id}">${opts}</select><button class="action" style="background:#2e7d32" onclick="kabidhiDereva(${m.id})">Mpe Dereva Huyu Safari</button>` : "";
-        return `<div class="${cls}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Kutoka:</b> ${m.kutoka}<br><b>Kwenda:</b> ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}${fomuBei}${fomuDrv}</div>`;
+        return `<div class="${cls}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Kutoka:</b> ${m.kutoka}<br><b>Kwenda:</b> ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Malipo:</b> <span style="color:#15803d"><b>${m.malipo_info || 'Bado'}</b></span><br><b>Hali:</b> ${m.hali}${fomuBei}${fomuDrv}</div>`;
     }).join("");
 
     let tot55 = Math.round(jumlaKuu * 0.55);
