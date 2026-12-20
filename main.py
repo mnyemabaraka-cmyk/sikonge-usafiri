@@ -4,19 +4,6 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
-
-@app.get("/icon.png")
-def get_icon():
-    return FileResponse("icon.png", media_type="image/png")
-
-@app.get("/manifest.json")
-def get_manifest():
-    return FileResponse("manifest.json", media_type="application/manifest+json")
-
-@app.get("/sw.js")
-def get_sw():
-    return FileResponse("sw.js", media_type="application/javascript")
-
 from pydantic import BaseModel
 
 app = FastAPI(title="Sikonge Usafiri")
@@ -106,6 +93,9 @@ class MaoniMpya(BaseModel):
     aina_media: str = ""
     data_media: str = ""
 
+class MalipoAbiria(BaseModel):
+    njia: str
+    muamala: str
 @app.get("/", response_class=HTMLResponse)
 def nyumbani():
     return open("home.html", encoding="utf-8").read()
@@ -118,6 +108,24 @@ def dereva_page():
 def admin_page():
     return open("admin.html", encoding="utf-8").read()
 
+@app.get("/manifest.json")
+def get_manifest():
+    if os.path.exists("manifest.json"):
+        return FileResponse("manifest.json", media_type="application/manifest+json")
+    return {"name": "Sikonge Usafiri"}
+
+@app.get("/sw.js")
+def get_sw():
+    if os.path.exists("sw.js"):
+        return FileResponse("sw.js", media_type="application/javascript")
+    return HTMLResponse("", media_type="application/javascript")
+
+@app.get("/icon.png")
+def get_icon():
+    if os.path.exists("icon.png"):
+        return FileResponse("icon.png", media_type="image/png")
+    raise HTTPException(404, "Icon haipo")
+
 @app.get("/check-admin/")
 def check_admin(x_pin: str = Header(default="")):
     if x_pin != PIN_ADMIN:
@@ -126,8 +134,8 @@ def check_admin(x_pin: str = Header(default="")):
 
 @app.post("/maoni/")
 def tuma_maoni(m: MaoniMpya):
-    if len(m.data_media) > 6_000_000:
-        raise HTTPException(400, "Faili ni kubwa mno! Weka picha, sauti, au video fupi (chini ya 4MB).")
+    if len(m.data_media) > 6000000:
+        raise HTTPException(400, "Faili ni kubwa mno! Weka faili chini ya 4MB.")
     conn = pata_conn(); c = conn.cursor()
     c.execute("INSERT INTO maoni (jina, ujumbe, aina_media, data_media) VALUES (%s, %s, %s, %s)",
               (m.jina.strip(), m.ujumbe.strip(), m.aina_media, m.data_media))
@@ -210,8 +218,8 @@ def futa_dereva(did: int, x_pin: str = Header(default="")):
 @app.post("/request/")
 def add_req(o: Ombi):
     conn = pata_conn(); c = conn.cursor()
-    c.execute("INSERT INTO maombi (abiria, simu, kutoka, kwenda, nauli, hali, dereva) VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
-              (o.abiria, o.simu, o.kutoka, o.kwenda, 0, "Inasubiri Bei ya Admin", ""))
+    c.execute("INSERT INTO maombi (abiria, simu, kutoka, kwenda, nauli, hali, dereva, malipo_info) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+              (o.abiria, o.simu, o.kutoka, o.kwenda, 0, "Inasubiri Bei ya Admin", "", ""))
     oid = c.fetchone()["id"]
     conn.commit(); c.close(); conn.close()
     return {"id": oid, "ujumbe": "Ombi lako limetumwa! Subiri kidogo tunakutumia nauli..."}
@@ -224,10 +232,6 @@ def set_price(oid: int, b: BeiYaAdmin, x_pin: str = Header(default="")):
     c.execute("UPDATE maombi SET nauli = %s, hali = %s WHERE id = %s", (b.nauli, "Bei Imetumwa (Inasubiri Abiria Akubali)", oid))
     conn.commit(); c.close(); conn.close()
     return {"ujumbe": f"Bei ya Tsh {b.nauli:,} imetumwa kwa abiria!"}
-
-class MalipoAbiria(BaseModel):
-    njia: str
-    muamala: str
 
 @app.put("/abiria-kubali/{oid}")
 def passenger_accept(oid: int, m: MalipoAbiria):
