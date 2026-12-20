@@ -1,17 +1,20 @@
 {
+  "id": "/",
   "name": "Sikonge Usafiri",
-  "short_name": "Sikonge Usafiri",
+  "short_name": "Sikonge",
   "description": "Usafiri wa haraka na salama wa bodaboda Wilaya ya Sikonge",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#14532d",
   "theme_color": "#15803d",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "/icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

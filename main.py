@@ -5,6 +5,10 @@ from psycopg2.extras import RealDictCursor
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 
+@app.get("/icon.png")
+def get_icon():
+    return FileResponse("icon.png", media_type="image/png")
+
 @app.get("/manifest.json")
 def get_manifest():
     return FileResponse("manifest.json", media_type="application/manifest+json")
