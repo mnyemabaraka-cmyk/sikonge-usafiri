@@ -1,17 +1,13 @@
 import os
-import traceback
+import random
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from fastapi import FastAPI, HTTPException, Header
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 app = FastAPI(title="Sikonge Usafiri")
 PIN_ADMIN = os.getenv("PIN_ADMIN", "1234")
-
-@app.exception_handler(Exception)
-async def onyesha_kosa(request, exc):
-    return JSONResponse(status_code=500, content={"detail": f"Kosa la Database: {str(exc)}"})
 
 def pata_url():
     url = os.getenv("DATABASE_URL", "").strip()
@@ -49,9 +45,13 @@ def pata_conn():
             jina TEXT,
             simu TEXT UNIQUE,
             pikipiki TEXT,
-            pin TEXT
+            pin TEXT,
+            otp TEXT DEFAULT '',
+            amethibitishwa INTEGER DEFAULT 0
         )
     """)
+    c.execute("ALTER TABLE madereva ADD COLUMN IF NOT EXISTS otp TEXT DEFAULT ''")
+    c.execute("ALTER TABLE madereva ADD COLUMN IF NOT EXISTS amethibitishwa INTEGER DEFAULT 0")
     conn.commit()
     c.close()
     return conn
@@ -89,6 +89,18 @@ def check_admin(x_pin: str = Header(default="")):
         raise HTTPException(401, "PIN ya Admin si sahihi")
     return {"ok": True}
 
+@app.post("/thibitisha-otp/")
+def thibitisha_otp(simu: str, otp: str):
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("SELECT * FROM madereva WHERE simu = %s AND otp = %s", (simu, otp))
+    d = c.fetchone()
+    if not d:
+        c.close(); conn.close()
+        raise HTTPException(400, "Namba ya simu au OTP si sahihi!")
+    c.execute("UPDATE madereva SET amethibitishwa = 1 WHERE id = %s", (d["id"],))
+    conn.commit(); c.close(); conn.close()
+    return {"ujumbe": f"Hongera {d['jina']}! Namba yako imethibitishwa. Sasa ingia kwa Simu na PIN yako."}
+
 @app.post("/dereva-login/")
 def dereva_login(simu: str, x_pin: str = Header(default="")):
     conn = pata_conn(); c = conn.cursor()
@@ -96,22 +108,25 @@ def dereva_login(simu: str, x_pin: str = Header(default="")):
     d = c.fetchone(); c.close(); conn.close()
     if not d:
         raise HTTPException(401, "Namba ya simu au PIN si sahihi!")
+    if d.get("amethibitishwa", 0) == 0:
+        raise HTTPException(403, "Namba yako haijathibitishwa! Bonyeza 'Thibitisha Namba kwa OTP' kwanza.")
     return dict(d)
 
 @app.post("/madereva/")
 def sajili_dereva(d: DerevaMpya, x_pin: str = Header(default="")):
     if x_pin != PIN_ADMIN:
         raise HTTPException(401, "Huna ruhusa")
+    otp_code = str(random.randint(1000, 9999))
     conn = pata_conn(); c = conn.cursor()
     try:
-        c.execute("INSERT INTO madereva (jina, simu, pikipiki, pin) VALUES (%s, %s, %s, %s)",
-                  (d.jina, d.simu, d.pikipiki, d.pin))
+        c.execute("INSERT INTO madereva (jina, simu, pikipiki, pin, otp, amethibitishwa) VALUES (%s, %s, %s, %s, %s, 0)",
+                  (d.jina, d.simu, d.pikipiki, d.pin, otp_code))
         conn.commit()
     except psycopg2.IntegrityError:
         conn.rollback(); c.close(); conn.close()
         raise HTTPException(400, "Namba hii ya simu tayari imesajiliwa!")
     c.close(); conn.close()
-    return {"ujumbe": f"Dereva {d.jina} amesajiliwa kwenye Database ya kudumu!"}
+    return {"otp": otp_code, "ujumbe": f"Dereva {d.jina} amesajiliwa! OTP yake ni: {otp_code} na PIN ni: {d.pin}"}
 
 @app.get("/madereva/")
 def orodha_madereva(x_pin: str = Header(default="")):
@@ -185,11 +200,11 @@ def acc_req(oid: int, simu: str, x_pin: str = Header(default="")):
     if x_pin == PIN_ADMIN:
         c.execute("SELECT * FROM madereva WHERE simu = %s", (simu,))
     else:
-        c.execute("SELECT * FROM madereva WHERE simu = %s AND pin = %s", (simu, x_pin))
+        c.execute("SELECT * FROM madereva WHERE simu = %s AND pin = %s AND amethibitishwa = 1", (simu, x_pin))
     d = c.fetchone()
     if not d:
         c.close(); conn.close()
-        raise HTTPException(401, "Dereva hajapatikana!")
+        raise HTTPException(401, "Dereva hajapatikana au hajathibitisha OTP!")
     taarifa_dereva = f"{d['jina']} ({d['pikipiki']} - {d['simu']})"
     c.execute("UPDATE maombi SET hali = %s, dereva = %s WHERE id = %s", (f"Imekubaliwa na {taarifa_dereva}", taarifa_dereva, oid))
     conn.commit(); c.close(); conn.close()

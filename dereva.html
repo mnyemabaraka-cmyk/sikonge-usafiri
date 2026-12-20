@@ -17,22 +17,19 @@ button{background:#0277bd;color:#fff;border:none;font-weight:bold;cursor:pointer
 <body>
 <div class="box">
 <h1>Kituo cha Madereva</h1>
-
 <div id="lock" style="text-align:center">
 <input id="d_simu" placeholder="Namba Yako ya Simu (mf. 0712...)">
 <input type="password" id="d_pin" placeholder="Ingiza PIN Yako" style="text-align:center">
 <button onclick="login()">Ingia Kazini</button>
-<span class="otp-link" onclick="onyeshaOtp()">Je, ni mara ya kwanza? Thibitisha Namba kwa OTP</span>
+<span class="otp-link" onclick="onyeshaOtp()">Mara ya kwanza? Thibitisha Namba kwa OTP</span>
 </div>
-
 <div id="otp_box" style="display:none;text-align:center">
-<h3>Thibitisha Namba Yako ya Simu</h3>
+<h3>Thibitisha Namba Yako</h3>
 <input id="o_simu" placeholder="Namba Yako ya Simu (mf. 0712...)">
-<input id="o_code" placeholder="Ingiza Namba ya OTP Uliyopokea" style="text-align:center">
-<button onclick="thibitishaOtp()" style="background:#6a1b9a">Thibitisha Namba Yangu</button>
-<span class="otp-link" onclick="rudiLogin()">⬅️ Rudi Kwenye Kuingia (Login)</span>
+<input id="o_code" placeholder="Ingiza Namba ya OTP" style="text-align:center">
+<button onclick="thibitishaOtp()" style="background:#6a1b9a">Thibitisha OTP</button>
+<span class="otp-link" onclick="rudiLogin()">Rudi Kwenye Kuingia (Login)</span>
 </div>
-
 <div id="panel" style="display:none">
 <p id="welcome" style="font-weight:bold;color:#1b5e20"></p>
 <button onclick="pakia()" style="background:#555">Sasisha Maombi Tayari</button>
@@ -79,7 +76,7 @@ async function pakia() {
     document.getElementById("list").innerHTML = tayari.map(m => {
         let ok = m.hali.startsWith("Imekubaliwa");
         let btn = !ok ? `<button onclick="kubali(${m.id})" style="background:#2e7d32;margin-top:5px">Kubali Safari Hii</button>` : "";
-        return `<div class="card ${ok?'done':''}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Safari:</b> ${m.kutoka} ➔ ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}${btn}</div>`;
+        return `<div class="card ${ok?'done':''}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Safari:</b> ${m.kutoka} -> ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}${btn}</div>`;
     }).join("");
 }
 async function kubali(id) {
