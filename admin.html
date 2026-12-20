@@ -60,7 +60,7 @@ button.action{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:
 </div>
 <div id="sec_mapato" style="display:none">
 <div class="tot-box">
-<div style="font-size:14px">JUMLA YA MAPATO KUTOKA KWA WATEJA</div>
+<div style="font-size:14px">JUMLA YA MAPATO (100%) | KAMPUNI (45%) & DEREVA (55%)</div>
 <div class="tot-num" id="jumla_mapato">Tsh 0</div>
 </div>
 <h3 style="margin-top:0">Rekodi ya Malipo ya Wateja (Siri ya Admin)</h3>
@@ -132,7 +132,7 @@ async function loadMaombi(force) {
         let fomuDrv = subiriDrv ? `<select id="drv_${m.id}">${opts}</select><button class="action" style="background:#2e7d32" onclick="kabidhiDereva(${m.id})">Mpe Dereva Huyu Safari</button>` : "";
         return `<div class="${cls}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Kutoka:</b> ${m.kutoka}<br><b>Kwenda:</b> ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}${fomuBei}${fomuDrv}</div>`;
     }).join("");
-    document.getElementById("jumla_mapato").innerText = "Tsh " + jumlaKuu.toLocaleString();
+    document.getElementById("jumla_mapato").innerText = "Tsh " + jumlaKuu.toLocaleString() + "<div style=\"font-size:14px;color:#fff;margin-top:4px\">Kampuni (45%): Tsh " + Math.round(jumlaKuu*0.45).toLocaleString() + " | Madereva (55%): Tsh " + Math.round(jumlaKuu*0.55).toLocaleString() + "</div>";
     document.getElementById("mapato_list").innerHTML = mapatoHtml || "<p style='color:#666'>Bado hakuna malipo yaliyorekodiwa.</p>";
 }
 async function tumaBei(id) {
