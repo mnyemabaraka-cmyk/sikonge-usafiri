@@ -7,17 +7,22 @@ from pydantic import BaseModel
 
 app = FastAPI(title="Sikonge Usafiri")
 PIN_ADMIN = os.getenv("PIN_ADMIN", "1234")
-DATABASE_URL = os.getenv("DATABASE_URL", "")
+
+def pata_url():
+    url = os.getenv("DATABASE_URL", "").strip()
+    # Safisha kama ilinakiliwa na neno psql '...'
+    if url.startswith("psql "):
+        url = url[5:].strip()
+    url = url.strip("'\"")
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+    return url
 
 def pata_conn():
-    if not DATABASE_URL:
+    url = pata_url()
+    if not url:
         raise HTTPException(500, "DATABASE_URL haijawekwa kwenye Render!")
-    return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
-
-def anza_db():
-    if not DATABASE_URL:
-        return
-    conn = pata_conn()
+    conn = psycopg2.connect(url, cursor_factory=RealDictCursor)
     c = conn.cursor()
     c.execute("""
         CREATE TABLE IF NOT EXISTS maombi (
@@ -42,11 +47,7 @@ def anza_db():
     """)
     conn.commit()
     c.close()
-    conn.close()
-
-@app.on_event("startup")
-def startup_event():
-    anza_db()
+    return conn
 
 class Ombi(BaseModel):
     abiria: str
@@ -103,7 +104,7 @@ def sajili_dereva(d: DerevaMpya, x_pin: str = Header(default="")):
         conn.rollback(); c.close(); conn.close()
         raise HTTPException(400, "Namba hii ya simu tayari imesajiliwa!")
     c.close(); conn.close()
-    return {"ujumbe": f"Dereva {d.jina} amesajiliwa kwenye Database ya kudumu! Simu: {d.simu}, PIN: {d.pin}"}
+    return {"ujumbe": f"Dereva {d.jina} amesajiliwa kwenye Database ya kudumu!"}
 
 @app.get("/madereva/")
 def orodha_madereva(x_pin: str = Header(default="")):
