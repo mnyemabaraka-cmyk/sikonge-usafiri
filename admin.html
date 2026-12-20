@@ -20,7 +20,6 @@ button.action{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:
 .card-ok{background:#e8f5e9;border-left:5px solid #2e7d32}
 .drv-item{background:#f3e5f5;padding:12px;margin-top:8px;border-radius:6px;border-left:5px solid #6a1b9a}
 .btn-del{width:auto;background:#c62828;color:#fff;border:none;border-radius:4px;padding:6px 10px;margin-top:6px;font-size:13px;cursor:pointer}
-.btn-sms{display:inline-block;background:#0277bd;color:#fff;padding:7px 12px;border-radius:4px;text-decoration:none;font-size:13px;font-weight:bold;margin-top:6px}
 </style>
 </head>
 <body>
@@ -54,7 +53,7 @@ button.action{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:
 <input id="d_simu" placeholder="Namba ya Simu ya Dereva (mf. 0712...)">
 <input id="d_mc" placeholder="Namba ya Pikipiki (mf. MC 123 ABC)">
 <input id="d_pin" placeholder="Mtengenezee PIN ya Kuingia (mf. 4567)">
-<button class="action" onclick="sajiliDereva()" style="background:#6a1b9a">Sajili & Tengeneza OTP</button>
+<button class="action" onclick="sajiliDereva()" style="background:#6a1b9a">Sajili & Tuma SMS (OTP)</button>
 <h4>Madereva Waliosajiliwa:</h4>
 <div id="madereva_list"></div>
 </div>
@@ -147,14 +146,11 @@ async function sajiliDereva() {
 async function loadMadereva() {
     let r = await fetch("/madereva/", { headers: {"x-pin": myPin} });
     let d = await r.json();
-    let siteUrl = window.location.origin + "/dereva";
     document.getElementById("madereva_list").innerHTML = d.madereva.map(x => {
         let hali = x.amethibitishwa ? "<span style='color:green'>Amethibitishwa</span>" : "<span style='color:red'>Anasubiri OTP</span>";
-        let ujumbe = `Sikonge Usafiri: Karibu ${x.jina}! Fungua ${siteUrl} weka Simu: ${x.simu}, OTP: ${x.otp}, PIN: ${x.pin}`;
         return `<div class="drv-item">
             <b>${x.jina}</b> (${x.pikipiki}) - ${hali}<br>
             Simu: <b>${x.simu}</b> | OTP: <b>${x.otp}</b> | PIN: <b>${x.pin}</b><br>
-            <a class="btn-sms" href="sms:${x.simu}?body=${encodeURIComponent(ujumbe)}">Tuma SMS ya Kawaida</a>
             <button class="btn-del" onclick="futaDereva(${x.id})">Futa</button>
         </div>`;
     }).join("");
