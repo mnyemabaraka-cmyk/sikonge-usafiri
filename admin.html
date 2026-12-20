@@ -8,50 +8,71 @@
 <style>
 body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:15px}
 .box{max-width:550px;margin:auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
-h1{color:#e65100;text-align:center}
+h1{color:#e65100;text-align:center;margin-bottom:10px}
+.tabs{display:flex;gap:8px;margin-bottom:15px}
+.tab-btn{flex:1;padding:12px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;background:#eee;color:#333;font-size:15px}
+.tab-active{background:#e65100;color:#fff}
 #map{height:260px;width:100%;border-radius:8px;border:2px solid #ccc;margin:10px 0;background:#eee}
 .km{background:#e3f2fd;border:2px solid #0277bd;padding:8px;text-align:center;font-weight:bold;color:#01579b;border-radius:6px;margin-bottom:8px}
-input,button{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
-button{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:pointer}
+input,button.action{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
+button.action{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:pointer}
 .card{background:#fff8e1;padding:12px;border-radius:6px;margin-top:10px;border-left:5px solid #ffa000}
 .card-ok{background:#e8f5e9;border-left:5px solid #2e7d32}
-.drv-box{background:#f3e5f5;padding:15px;border-radius:8px;margin-top:20px;border-left:5px solid #6a1b9a}
-.drv-item{background:#fff;padding:10px;margin-top:8px;border-radius:6px;border:1px solid #ddd}
-.btn-del{width:auto;background:#c62828;padding:6px 10px;margin-top:5px;font-size:13px}
-.btn-wa{display:inline-block;background:#25D366;color:#fff;padding:6px 10px;border-radius:4px;text-decoration:none;font-size:13px;font-weight:bold;margin-top:5px}
+.drv-item{background:#f3e5f5;padding:12px;margin-top:8px;border-radius:6px;border-left:5px solid #6a1b9a}
+.btn-del{width:auto;background:#c62828;color:#fff;border:none;border-radius:4px;padding:6px 10px;margin-top:6px;font-size:13px;cursor:pointer}
+.btn-wa{display:inline-block;background:#25D366;color:#fff;padding:6px 10px;border-radius:4px;text-decoration:none;font-size:13px;font-weight:bold;margin-top:6px}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>Admin - Sikonge Usafiri</h1>
+
 <div id="lock" style="text-align:center">
 <input type="password" id="pin" placeholder="Ingiza PIN ya Admin (1234)" style="text-align:center">
-<button onclick="login()">Fungua Admin</button>
+<button class="action" onclick="login()">Fungua Admin</button>
 </div>
+
 <div id="panel" style="display:none">
-<p style="font-size:13px"><b>1. Ramani ya Kupima Umbali:</b> Bofya Kuanzia kisha Kwenda.</p>
+<div class="tabs">
+<button id="t1" class="tab-btn tab-active" onclick="chaguaTab('maombi')">1. Maombi & Ramani</button>
+<button id="t2" class="tab-btn" onclick="chaguaTab('usajili')">2. Sajili Dereva (OTP)</button>
+</div>
+
+<div id="sec_maombi">
+<p style="font-size:13px"><b>Ramani ya Kupima Umbali:</b> Bofya Kuanzia kisha Kwenda.</p>
 <div id="map"></div>
-<button onclick="clearMap()" style="background:#555;padding:8px">Safisha Alama Kwenye Ramani</button>
+<button class="action" onclick="clearMap()" style="background:#555;padding:8px">Safisha Alama Kwenye Ramani</button>
 <div class="km" id="km_txt">Umbali Uliopimwa: 0.0 km</div>
-
-<h3>2. Maombi ya Abiria (Weka Nauli)</h3>
-<button onclick="loadMaombi(true)" style="background:#0277bd">Sasisha Maombi Mapya</button>
+<h3>Maombi ya Abiria (Weka Nauli)</h3>
+<button class="action" onclick="loadMaombi(true)" style="background:#0277bd">Sasisha Maombi Mapya</button>
 <div id="maombi_list"></div>
+</div>
 
-<div class="drv-box">
-<h3 style="margin-top:0;color:#4a148c">3. Sajili Dereva Mpya (OTP + PIN)</h3>
+<div id="sec_usajili" style="display:none">
+<h3 style="color:#6a1b9a;margin-top:0">Sajili Dereva Mpya</h3>
 <input id="d_jina" placeholder="Jina Kamili la Dereva (mf. Hamisi Juma)">
 <input id="d_simu" placeholder="Namba ya Simu ya Dereva (mf. 0712...)">
 <input id="d_mc" placeholder="Namba ya Pikipiki (mf. MC 123 ABC)">
 <input id="d_pin" placeholder="Mtengenezee PIN ya Kuingia (mf. 4567)">
-<button onclick="sajiliDereva()" style="background:#6a1b9a">Sajili & Tengeneza OTP</button>
+<button class="action" onclick="sajiliDereva()" style="background:#6a1b9a">Sajili & Tengeneza OTP</button>
 <h4>Madereva Waliosajiliwa:</h4>
 <div id="madereva_list"></div>
 </div>
 </div>
 </div>
+
 <script>
 let myPin = "", map = null, pts = [], line = null;
+
+function chaguaTab(tab) {
+    document.getElementById("sec_maombi").style.display = tab === "maombi" ? "block" : "none";
+    document.getElementById("sec_usajili").style.display = tab === "usajili" ? "block" : "none";
+    document.getElementById("t1").className = "tab-btn" + (tab === "maombi" ? " tab-active" : "");
+    document.getElementById("t2").className = "tab-btn" + (tab === "usajili" ? " tab-active" : "");
+    if (tab === "maombi" && map) setTimeout(() => map.invalidateSize(), 200);
+    if (tab === "usajili") loadMadereva();
+}
+
 async function login() {
     let p = document.getElementById("pin").value;
     let r = await fetch("/check-admin/", { headers: {"x-pin": p} });
@@ -62,6 +83,7 @@ async function login() {
     startMap(); loadMaombi(true); loadMadereva();
     setInterval(() => loadMaombi(false), 6000);
 }
+
 function startMap() {
     if (typeof L === "undefined") return;
     map = L.map("map").setView([-5.6333, 32.7667], 14);
@@ -80,20 +102,23 @@ function startMap() {
         }
     });
 }
+
 function clearMap() {
     pts.forEach(m => map.removeLayer(m)); pts = [];
     if (line) map.removeLayer(line);
     document.getElementById("km_txt").innerText = "Umbali Uliopimwa: 0.0 km";
 }
+
 async function loadMaombi(force) {
     if (!force && document.activeElement && document.activeElement.tagName === "INPUT") return;
     let r = await fetch("/maombi/"); let d = await r.json();
     document.getElementById("maombi_list").innerHTML = d.maombi.map(m => {
         let subiriBei = m.hali === "Inasubiri Bei ya Admin";
-        let fomuBei = subiriBei ? `<input type="number" id="bei_${m.id}" placeholder="Andika Nauli Tsh (mf. 2000)"><button onclick="tumaBei(${m.id})">Tuma Bei kwa Abiria</button>` : "";
+        let fomuBei = subiriBei ? `<input type="number" id="bei_${m.id}" placeholder="Andika Nauli Tsh (mf. 2000)"><button class="action" onclick="tumaBei(${m.id})">Tuma Bei kwa Abiria</button>` : "";
         return `<div class="card ${!subiriBei?'card-ok':''}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Kutoka:</b> ${m.kutoka}<br><b>Kwenda:</b> ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}${fomuBei}</div>`;
     }).join("");
 }
+
 async function tumaBei(id) {
     let nauli = parseInt(document.getElementById("bei_" + id).value || 0);
     if (!nauli) return alert("Andika kiasi cha nauli kwanza!");
@@ -101,6 +126,7 @@ async function tumaBei(id) {
     let j = await r.json();
     alert(j.ujumbe); loadMaombi(true);
 }
+
 async function sajiliDereva() {
     let body = {
         jina: document.getElementById("d_jina").value.trim(),
@@ -117,6 +143,7 @@ async function sajiliDereva() {
     document.getElementById("d_mc").value = ""; document.getElementById("d_pin").value = "";
     loadMadereva();
 }
+
 async function loadMadereva() {
     let r = await fetch("/madereva/", { headers: {"x-pin": myPin} });
     let d = await r.json();
@@ -133,6 +160,7 @@ async function loadMadereva() {
         </div>`;
     }).join("");
 }
+
 async function futaDereva(id) {
     if (!confirm("Futa dereva huyu?")) return;
     await fetch("/madereva/" + id, { method: "DELETE", headers: {"x-pin": myPin} });
