@@ -2,80 +2,71 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sikonge Usafiri</title>
+<title>Sikonge Usafiri - Abiria</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:15px}
-.box{max-width:500px;margin:auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+.box{max-width:480px;margin:auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
 h1{color:#1b5e20;text-align:center;margin-bottom:5px}
-.nav{text-align:center;margin-bottom:15px}
-.nav a{color:#0277bd;font-weight:bold;text-decoration:none}
-.stat{background:#fff3e0;border-left:5px solid #ef6c00;padding:10px;border-radius:6px;margin-bottom:15px;font-weight:bold;color:#e65100}
-input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
-.bei{background:#e8f5e9;border:2px dashed #2e7d32;padding:12px;text-align:center;font-size:18px;font-weight:bold;color:#1b5e20;border-radius:6px}
+.sub{text-align:center;color:#666;font-size:14px;margin-bottom:15px}
+input,select,button{width:100%;padding:12px;margin:8px 0;border-radius:6px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
+.bei{background:#e8f5e9;border:2px dashed #2e7d32;padding:12px;text-align:center;font-size:18px;font-weight:bold;color:#1b5e20;border-radius:6px;margin:8px 0}
 button{background:#2e7d32;color:#fff;border:none;font-weight:bold;cursor:pointer}
-.card{background:#f1f8e9;padding:12px;border-radius:6px;margin-top:10px;border-left:5px solid #2e7d32}
-.done{background:#e3f2fd;border-left:5px solid #0277bd}
-.btn-ok{background:#0277bd;margin-top:5px}
+.status-card{background:#fff8e1;border-left:5px solid #ffa000;padding:15px;border-radius:6px;margin-top:15px;display:none}
+.status-ok{background:#e3f2fd;border-left:5px solid #0277bd}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>Sikonge Usafiri</h1>
-<div class="nav"><a href="/admin">Sehemu ya Admin (Pima Umbali & Panga Bei)</a></div>
-<div class="stat" id="jumla">Jumla ya Nauli: Tsh 0</div>
-<h3>1. Sehemu ya Abiria</h3>
-<input id="jina" placeholder="Jina lako">
-<input id="simu" placeholder="Namba ya simu">
+<div class="sub">Ita Bodaboda Haraka na Salama</div>
+<input id="jina" placeholder="Jina lako (mf. Juma)">
+<input id="simu" placeholder="Namba yako ya simu (mf. 0712...)">
+<label><strong>Chagua Safari Yako:</strong></label>
 <select id="njia" onchange="bei()"></select>
 <div class="bei" id="bei_box">Nauli: Tsh 0</div>
-<button onclick="tuma()">Tuma Request ya Pikipiki</button>
-<h3>2. Sehemu ya Dereva</h3>
-<button onclick="pakia()" style="background:#555">Sasisha Maombi</button>
-<div id="list"></div>
+<button onclick="tuma()">Ita Pikipiki Sasa</button>
+<div class="status-card" id="hali_box">
+<strong>Hali ya Safari Yako:</strong>
+<p id="hali_txt">Inasubiri dereva...</p>
+<button onclick="angaliaHali()" style="background:#555;padding:8px;font-size:14px">Angalia Kama Dereva Amekubali</button>
+</div>
 </div>
 <script>
-let njiaData = [];
+let njiaData = [], myReqId = localStorage.getItem("sikonge_req_id");
 async function init() {
-    let r = await fetch("/njia/");
-    let d = await r.json();
+    let r = await fetch("/njia/"); let d = await r.json();
     njiaData = d.njia;
-    let s = document.getElementById("njia");
-    s.innerHTML = njiaData.map(n => `<option value="${n.id}">${n.kutoka} - ${n.kwenda} (${n.km} km)</option>`).join("");
-    bei(); pakia();
+    document.getElementById("njia").innerHTML = njiaData.map(n => `<option value="${n.id}">${n.kutoka} - ${n.kwenda} (${n.km} km)</option>`).join("");
+    bei();
+    if (myReqId) angaliaHali();
 }
 function bei() {
     let id = parseInt(document.getElementById("njia").value);
     let n = njiaData.find(x => x.id === id);
-    if (n) document.getElementById("bei_box").innerText = `Nauli: Tsh ${n.nauli.toLocaleString()} | ${n.km} km`;
+    if (n) document.getElementById("bei_box").innerText = `Nauli Rasmi: Tsh ${n.nauli.toLocaleString()}`;
 }
 async function tuma() {
     let body = { abiria: document.getElementById("jina").value, simu: document.getElementById("simu").value, njia_id: parseInt(document.getElementById("njia").value) };
-    if (!body.abiria || !body.simu) return alert("Jaza jina na simu!");
+    if (!body.abiria || !body.simu) return alert("Tafadhali jaza jina na simu!");
     let r = await fetch("/request/", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
     let j = await r.json();
     alert(j.ujumbe);
-    document.getElementById("jina").value = ""; document.getElementById("simu").value = "";
-    pakia();
+    myReqId = j.id;
+    localStorage.setItem("sikonge_req_id", myReqId);
+    angaliaHali();
 }
-async function pakia() {
-    let r = await fetch("/maombi/");
-    let d = await r.json();
-    let tot = 0;
-    document.getElementById("list").innerHTML = d.maombi.map(m => {
-        let ok = m.hali !== "Inasubiri Dereva";
-        if (ok) tot += m.nauli;
-        return `<div class="card ${ok?'done':''}"><b>#${m.id} ${m.abiria}</b> (${m.simu})<br>${m.kutoka} - ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}${!ok?`<button class="btn-ok" onclick="kubali(${m.id})">Kubali Safari (Dereva)</button>`:""}</div>`;
-    }).join("");
-    document.getElementById("jumla").innerText = "Jumla ya Nauli Zilizokubaliwa: Tsh " + tot.toLocaleString();
+async function angaliaHali() {
+    if (!myReqId) return;
+    let r = await fetch("/ombi/" + myReqId);
+    if (!r.ok) return;
+    let m = await r.json();
+    let box = document.getElementById("hali_box");
+    box.style.display = "block";
+    let ok = m.hali !== "Inasubiri Dereva";
+    box.className = "status-card" + (ok ? " status-ok" : "");
+    document.getElementById("hali_txt").innerHTML = `<b>Safari:</b> ${m.kutoka} - ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}`;
 }
-async function kubali(id) {
-    let pin = prompt("Ingiza PIN ya Dereva:"); if (!pin) return;
-    let d = prompt("Jina lako (Dereva):"); if (!d) return;
-    let r = await fetch(`/kubali/${id}?dereva=${encodeURIComponent(d)}`, { method: "PUT", headers: {"x-pin": pin} });
-    let j = await r.json();
-    if (!r.ok) return alert("Kosa: " + j.detail);
-    alert(j.ujumbe); pakia();
-}
+setInterval(() => { if (myReqId) angaliaHali(); }, 10000);
 init();
 </script>
 </body>
