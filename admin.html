@@ -9,49 +9,46 @@
 body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:15px}
 .box{max-width:550px;margin:auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
 h1{color:#e65100;text-align:center}
-#map{height:320px;width:100%;border-radius:8px;border:2px solid #ccc;margin:10px 0;background:#eee}
-.km{background:#e3f2fd;border:2px solid #0277bd;padding:10px;text-align:center;font-weight:bold;color:#01579b;border-radius:6px;margin-bottom:8px}
+#map{height:280px;width:100%;border-radius:8px;border:2px solid #ccc;margin:10px 0;background:#eee}
+.km{background:#e3f2fd;border:2px solid #0277bd;padding:8px;text-align:center;font-weight:bold;color:#01579b;border-radius:6px;margin-bottom:8px}
 input,button{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
 button{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:pointer}
-.item{display:flex;justify-content:space-between;align-items:center;background:#fff3e0;padding:10px;margin-top:8px;border-radius:6px}
-.del{width:auto;background:#c62828;padding:6px 12px;margin:0}
+.card{background:#fff8e1;padding:12px;border-radius:6px;margin-top:10px;border-left:5px solid #ffa000}
+.card-ok{background:#e8f5e9;border-left:5px solid #2e7d32}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>Admin - Sikonge Usafiri</h1>
-<p style="text-align:center"><a href="/">Rudi Ukurasa Mkuu</a></p>
 <div id="lock" style="text-align:center">
 <input type="password" id="pin" placeholder="Ingiza PIN ya Admin (1234)" style="text-align:center">
 <button onclick="login()">Fungua Admin</button>
 </div>
 <div id="panel" style="display:none">
-<p style="font-size:13px">Bofya <b>Kuanzia</b> kwenye ramani, kisha <b>Kwenda</b> kupima umbali (km).</p>
+<p style="font-size:13px"><b>Ramani ya Kupima Umbali:</b> Bofya Kuanzia kisha Kwenda.</p>
 <div id="map"></div>
-<button onclick="clearMap()" style="background:#555">Safisha Alama</button>
-<div class="km" id="km_txt">Umbali: 0.0 km</div>
-<input id="kutoka" placeholder="Kutoka (mf. Stendi Kuu)">
-<input id="kwenda" placeholder="Kwenda (mf. Tutuo)">
-<input type="number" step="0.1" id="km" placeholder="Umbali (km)">
-<input type="number" id="nauli" placeholder="Nauli yako (Tsh)">
-<button onclick="saveNjia()">Hifadhi Njia na Nauli</button>
-<h3>Orodha ya Njia Zako</h3>
-<div id="njia_list"></div>
+<button onclick="clearMap()" style="background:#555;padding:8px">Safisha Alama Kwenye Ramani</button>
+<div class="km" id="km_txt">Umbali Uliopimwa: 0.0 km</div>
+
+<h3>Maombi ya Abiria (Weka Nauli)</h3>
+<button onclick="loadMaombi()" style="background:#0277bd">Sasisha Maombi</button>
+<div id="maombi_list"></div>
 </div>
 </div>
 <script>
 let myPin = "", map = null, pts = [], line = null;
 async function login() {
     let p = document.getElementById("pin").value;
-    let r = await fetch("/check-pin/", { headers: {"x-pin": p} });
+    let r = await fetch("/check-pin/?role=admin", { headers: {"x-pin": p} });
     if (!r.ok) return alert("PIN si sahihi!");
     myPin = p;
     document.getElementById("lock").style.display = "none";
     document.getElementById("panel").style.display = "block";
-    startMap(); loadNjia();
+    startMap(); loadMaombi();
+    setInterval(loadMaombi, 5000);
 }
 function startMap() {
-    if (typeof L === "undefined") return document.getElementById("map").innerHTML = "<p style='padding:20px;color:red'>Ramani imeshindwa kupakia.</p>";
+    if (typeof L === "undefined") return;
     map = L.map("map").setView([-5.6333, 32.7667], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19}).addTo(map);
     setTimeout(() => map.invalidateSize(), 200);
@@ -64,7 +61,6 @@ function startMap() {
             let dLat = (b.lat-a.lat)*Math.PI/180, dLon = (b.lng-a.lng)*Math.PI/180;
             let x = Math.sin(dLat/2)**2 + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)**2;
             let km = (6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1-x)) * 1.25).toFixed(1);
-            document.getElementById("km").value = km;
             document.getElementById("km_txt").innerText = "Umbali (Kadirio): " + km + " km";
         }
     });
@@ -72,24 +68,22 @@ function startMap() {
 function clearMap() {
     pts.forEach(m => map.removeLayer(m)); pts = [];
     if (line) map.removeLayer(line);
-    document.getElementById("km").value = "";
-    document.getElementById("km_txt").innerText = "Umbali: 0.0 km";
+    document.getElementById("km_txt").innerText = "Umbali Uliopimwa: 0.0 km";
 }
-async function loadNjia() {
-    let r = await fetch("/njia/"); let d = await r.json();
-    document.getElementById("njia_list").innerHTML = d.njia.map(n => `<div class="item"><div><b>${n.kutoka} - ${n.kwenda}</b> (${n.km} km)<br>Tsh ${n.nauli.toLocaleString()}</div><button class="del" onclick="delNjia(${n.id})">Futa</button></div>`).join("");
+async function loadMaombi() {
+    let r = await fetch("/maombi/"); let d = await r.json();
+    document.getElementById("maombi_list").innerHTML = d.maombi.map(m => {
+        let subiriBei = m.hali === "Inasubiri Bei ya Admin";
+        let fomuBei = subiriBei ? `<input type="number" id="bei_${m.id}" placeholder="Andika Nauli Tsh (mf. 2000)"><button onclick="tumaBei(${m.id})">Tuma Bei kwa Abiria</button>` : "";
+        return `<div class="card ${!subiriBei?'card-ok':''}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Kutoka:</b> ${m.kutoka}<br><b>Kwenda:</b> ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}${fomuBei}</div>`;
+    }).join("");
 }
-async function saveNjia() {
-    let body = { kutoka: document.getElementById("kutoka").value, kwenda: document.getElementById("kwenda").value, km: parseFloat(document.getElementById("km").value||0), nauli: parseInt(document.getElementById("nauli").value||0) };
-    if (!body.kutoka || !body.kwenda || !body.nauli) return alert("Jaza vituo na nauli!");
-    await fetch("/njia/", { method: "POST", headers: {"Content-Type":"application/json", "x-pin": myPin}, body: JSON.stringify(body) });
-    document.getElementById("kutoka").value = ""; document.getElementById("kwenda").value = ""; document.getElementById("nauli").value = "";
-    clearMap(); loadNjia();
-}
-async function delNjia(id) {
-    if (!confirm("Futa njia hii?")) return;
-    await fetch("/njia/" + id, { method: "DELETE", headers: {"x-pin": myPin} });
-    loadNjia();
+async function tumaBei(id) {
+    let nauli = parseInt(document.getElementById("bei_" + id).value || 0);
+    if (!nauli) return alert("Andika kiasi cha nauli kwanza!");
+    let r = await fetch("/weka-bei/" + id, { method: "PUT", headers: {"Content-Type":"application/json", "x-pin": myPin}, body: JSON.stringify({nauli: nauli}) });
+    let j = await r.json();
+    alert(j.ujumbe); loadMaombi();
 }
 </script>
 </body>

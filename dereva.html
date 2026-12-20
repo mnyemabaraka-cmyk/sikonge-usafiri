@@ -23,7 +23,7 @@ button{background:#0277bd;color:#fff;border:none;font-weight:bold;cursor:pointer
 </div>
 <div id="panel" style="display:none">
 <p id="welcome" style="font-weight:bold;color:#1b5e20"></p>
-<button onclick="pakia()" style="background:#555">Sasisha Maombi ya Abiria</button>
+<button onclick="pakia()" style="background:#555">Sasisha Maombi Tayari</button>
 <div id="list"></div>
 </div>
 </div>
@@ -39,14 +39,15 @@ async function login() {
     document.getElementById("panel").style.display = "block";
     document.getElementById("welcome").innerText = "Karibu Kazini, Dereva " + dName;
     pakia();
-    setInterval(pakia, 10000);
+    setInterval(pakia, 5000);
 }
 async function pakia() {
     let r = await fetch("/maombi/"); let d = await r.json();
-    document.getElementById("list").innerHTML = d.maombi.map(m => {
-        let ok = m.hali !== "Inasubiri Dereva";
+    let tayari = d.maombi.filter(m => m.hali === "Inasubiri Dereva" || m.hali.startsWith("Imekubaliwa"));
+    document.getElementById("list").innerHTML = tayari.map(m => {
+        let ok = m.hali.startsWith("Imekubaliwa");
         let btn = !ok ? `<button onclick="kubali(${m.id})" style="background:#2e7d32;margin-top:5px">Kubali Safari Hii</button>` : "";
-        return `<div class="card ${ok?'done':''}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Safari:</b> ${m.kutoka} - ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}${btn}</div>`;
+        return `<div class="card ${ok?'done':''}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Safari:</b> ${m.kutoka} ➔ ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}${btn}</div>`;
     }).join("");
 }
 async function kubali(id) {
