@@ -11,16 +11,28 @@ input,button{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px s
 button{background:#0277bd;color:#fff;border:none;font-weight:bold;cursor:pointer}
 .card{background:#fff8e1;padding:12px;border-radius:6px;margin-top:10px;border-left:5px solid #ffa000}
 .done{background:#e8f5e9;border-left:5px solid #2e7d32}
+.otp-link{color:#6a1b9a;font-weight:bold;cursor:pointer;display:block;margin-top:12px;text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>Kituo cha Madereva</h1>
+
 <div id="lock" style="text-align:center">
-<input id="d_name" placeholder="Andika Jina Lako (Dereva)">
-<input type="password" id="d_pin" placeholder="PIN ya Dereva (0000)" style="text-align:center">
+<input id="d_simu" placeholder="Namba Yako ya Simu (mf. 0712...)">
+<input type="password" id="d_pin" placeholder="Ingiza PIN Yako" style="text-align:center">
 <button onclick="login()">Ingia Kazini</button>
+<span class="otp-link" onclick="onyeshaOtp()">Je, ni mara ya kwanza? Thibitisha Namba kwa OTP</span>
 </div>
+
+<div id="otp_box" style="display:none;text-align:center">
+<h3>Thibitisha Namba Yako ya Simu</h3>
+<input id="o_simu" placeholder="Namba Yako ya Simu (mf. 0712...)">
+<input id="o_code" placeholder="Ingiza Namba ya OTP Uliyopokea" style="text-align:center">
+<button onclick="thibitishaOtp()" style="background:#6a1b9a">Thibitisha Namba Yangu</button>
+<span class="otp-link" onclick="rudiLogin()">⬅️ Rudi Kwenye Kuingia (Login)</span>
+</div>
+
 <div id="panel" style="display:none">
 <p id="welcome" style="font-weight:bold;color:#1b5e20"></p>
 <button onclick="pakia()" style="background:#555">Sasisha Maombi Tayari</button>
@@ -28,16 +40,36 @@ button{background:#0277bd;color:#fff;border:none;font-weight:bold;cursor:pointer
 </div>
 </div>
 <script>
-let dPin = "", dName = "";
+let dPin = "", dSimu = "";
+function onyeshaOtp() {
+    document.getElementById("lock").style.display = "none";
+    document.getElementById("otp_box").style.display = "block";
+}
+function rudiLogin() {
+    document.getElementById("otp_box").style.display = "none";
+    document.getElementById("lock").style.display = "block";
+}
+async function thibitishaOtp() {
+    let simu = document.getElementById("o_simu").value.trim();
+    let otp = document.getElementById("o_code").value.trim();
+    if (!simu || !otp) return alert("Jaza namba ya simu na OTP!");
+    let r = await fetch(`/thibitisha-otp/?simu=${encodeURIComponent(simu)}&otp=${encodeURIComponent(otp)}`, { method: "POST" });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    document.getElementById("d_simu").value = simu;
+    rudiLogin();
+}
 async function login() {
-    dName = document.getElementById("d_name").value;
-    dPin = document.getElementById("d_pin").value;
-    if (!dName || !dPin) return alert("Jaza jina na PIN!");
-    let r = await fetch("/check-pin/?role=dereva", { headers: {"x-pin": dPin} });
-    if (!r.ok) return alert("PIN ya Dereva si sahihi!");
+    dSimu = document.getElementById("d_simu").value.trim();
+    dPin = document.getElementById("d_pin").value.trim();
+    if (!dSimu || !dPin) return alert("Jaza namba ya simu na PIN!");
+    let r = await fetch("/dereva-login/?simu=" + encodeURIComponent(dSimu), { method: "POST", headers: {"x-pin": dPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
     document.getElementById("lock").style.display = "none";
     document.getElementById("panel").style.display = "block";
-    document.getElementById("welcome").innerText = "Karibu Kazini, Dereva " + dName;
+    document.getElementById("welcome").innerText = `Karibu Kazini, ${j.jina} (${j.pikipiki})`;
     pakia();
     setInterval(pakia, 5000);
 }
@@ -51,8 +83,9 @@ async function pakia() {
     }).join("");
 }
 async function kubali(id) {
-    let r = await fetch(`/kubali/${id}?dereva=${encodeURIComponent(dName)}`, { method: "PUT", headers: {"x-pin": dPin} });
+    let r = await fetch(`/kubali/${id}?simu=${encodeURIComponent(dSimu)}`, { method: "PUT", headers: {"x-pin": dPin} });
     let j = await r.json();
+    if (!r.ok) return alert(j.detail);
     alert(j.ujumbe); pakia();
 }
 </script>
