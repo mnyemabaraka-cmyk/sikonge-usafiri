@@ -46,7 +46,7 @@ button.action{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:
 <button class="action" onclick="clearMap()" style="background:#555;padding:8px">Safisha Alama Kwenye Ramani</button>
 <div class="km" id="km_txt">Umbali Uliopimwa: 0.0 km</div>
 <h3>Maombi ya Abiria</h3>
-<button class="action" onclick="loadMaombi(true)" style="background:#0277bd">Sasisha Maombi Mapya</button>
+<button class="action" onclick="loadMaombi(true)" style="background:#0277bd">Sasisha Maombi Mapya</button><button class="action" onclick="pigaKengele()" style="background:#0f172a;padding:8px;font-size:13px">🔔 Jaribu Mlio wa Tahadhari</button>
 <div id="maombi_list"></div>
 </div>
 <div id="sec_usajili" style="display:none">
@@ -72,6 +72,23 @@ button.action{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:
 </div>
 </div>
 <script>
+let lastCount = -1;
+function pigaKengele() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+        o1.type = "sine"; o1.frequency.setValueAtTime(880, ctx.currentTime);
+        g1.gain.setValueAtTime(0.3, ctx.currentTime);
+        o1.connect(g1); g1.connect(ctx.destination);
+        o1.start(); o1.stop(ctx.currentTime + 0.18);
+
+        const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+        o2.type = "sine"; o2.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.2);
+        g2.gain.setValueAtTime(0.3, ctx.currentTime + 0.2);
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.start(ctx.currentTime + 0.2); o2.stop(ctx.currentTime + 0.45);
+    } catch(e) {}
+}
 let myPin = "", map = null, pts = [], line = null, maderevaWote = [];
 function chaguaTab(tab) {
     document.getElementById("sec_maombi").style.display = tab === "maombi" ? "block" : "none";
@@ -120,6 +137,9 @@ function clearMap() {
 async function loadMaombi(force) {
     if (!force && document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) return;
     let r = await fetch("/maombi/"); let d = await r.json();
+    let subiriZote = d.maombi.filter(x => x.hali === "Inasubiri Bei ya Admin" || x.hali === "Inasubiri Dereva").length;
+    if (lastCount !== -1 && subiriZote > lastCount) { pigaKengele(); }
+    lastCount = subiriZote;
     let opts = maderevaWote.map(x => `<option value="${x.simu}">${x.jina} (${x.pikipiki})</option>`).join("");
     let jumlaKuu = 0, mapatoHtml = "", hesabuDereva = {};
     maderevaWote.forEach(drv => { hesabuDereva[drv.simu] = { jina: drv.jina, pikipiki: drv.pikipiki, jumla: 0, safari: 0 }; });

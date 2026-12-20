@@ -38,11 +38,28 @@ button{background:#0277bd;color:#fff;border:none;font-weight:bold;cursor:pointer
 <div style="font-size:13px">💰 MAPATO YAKO YA LEO (55% YA SAFARI ZAKO)</div>
 <div class="earn-num" id="my_earnings">Tsh 0</div>
 </div>
-<button onclick="pakia()" style="background:#555">Sasisha Maombi Tayari</button>
+<button onclick="pakia()" style="background:#555">Sasisha Maombi Tayari</button><button onclick="pigaKengele()" style="background:#0f172a;padding:8px;font-size:13px">🔔 Jaribu Mlio wa Safari</button>
 <div id="list"></div>
 </div>
 </div>
 <script>
+let lastReady = -1;
+function pigaKengele() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+        o1.type = "triangle"; o1.frequency.setValueAtTime(784, ctx.currentTime);
+        g1.gain.setValueAtTime(0.35, ctx.currentTime);
+        o1.connect(g1); g1.connect(ctx.destination);
+        o1.start(); o1.stop(ctx.currentTime + 0.2);
+
+        const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+        o2.type = "triangle"; o2.frequency.setValueAtTime(1046.5, ctx.currentTime + 0.22);
+        g2.gain.setValueAtTime(0.35, ctx.currentTime + 0.22);
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.start(ctx.currentTime + 0.22); o2.stop(ctx.currentTime + 0.5);
+    } catch(e) {}
+}
 let dPin = "", dSimu = "";
 function onyeshaOtp() {
     document.getElementById("lock").style.display = "none";
@@ -80,6 +97,9 @@ async function pakia() {
     let r = await fetch("/maombi/"); let d = await r.json();
     let mapatoYangu = 0;
     let tayari = d.maombi.filter(m => m.hali === "Inasubiri Dereva" || m.hali.startsWith("Imekubaliwa"));
+    let mpyaCount = d.maombi.filter(m => m.hali === "Inasubiri Dereva").length;
+    if (lastReady !== -1 && mpyaCount > lastReady) { pigaKengele(); }
+    lastReady = mpyaCount;
     document.getElementById("list").innerHTML = tayari.map(m => {
         let ok = m.hali.startsWith("Imekubaliwa");
         let niYangu = ok && m.dereva && m.dereva.includes(dSimu);
