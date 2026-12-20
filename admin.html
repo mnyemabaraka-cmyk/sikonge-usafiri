@@ -4,7 +4,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin - Sikonge Usafiri</title>
 <link rel="stylesheet" href="https://cloudflare.com" />
-<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com">
+async function hakikiMalipo(id) {
+    let r = await fetch("/hakiki-malipo/" + id, { method: "PUT", headers: {"x-pin": myPin} });
+    let j = await r.json();
+    alert(j.ujumbe); loadMaombi(true);
+}
+</script>
 <style>
 body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:15px}
 .box{max-width:560px;margin:auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
@@ -146,6 +152,7 @@ async function loadMaombi(force) {
 
     document.getElementById("maombi_list").innerHTML = d.maombi.map(m => {
         let subiriBei = m.hali === "Inasubiri Bei ya Admin";
+        let hakikiPay = m.hali === "Amelipa (Inasubiri Admin Ahakiki)";
         let subiriDrv = m.hali === "Inasubiri Dereva";
         let imekubaliwa = m.hali.startsWith("Imekubaliwa");
         if (imekubaliwa || subiriDrv) {
@@ -164,8 +171,9 @@ async function loadMaombi(force) {
         }
         let cls = subiriBei ? "card" : (subiriDrv ? "card card-wait" : "card card-ok");
         let fomuBei = subiriBei ? `<input type="number" id="bei_${m.id}" placeholder="Andika Nauli Tsh (mf. 2000)"><button class="action" onclick="tumaBei(${m.id})">Tuma Bei kwa Abiria</button>` : "";
+        let fomuHakiki = hakikiPay ? `<button class="action" style="background:#ca8a04" onclick="hakikiMalipo(${m.id})">✅ Hakiki Muamala & Fungua kwa Madereva</button>` : "";
         let fomuDrv = subiriDrv ? `<select id="drv_${m.id}">${opts}</select><button class="action" style="background:#2e7d32" onclick="kabidhiDereva(${m.id})">Mpe Dereva Huyu Safari</button>` : "";
-        return `<div class="${cls}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Kutoka:</b> ${m.kutoka}<br><b>Kwenda:</b> ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Malipo:</b> <span style="color:#15803d"><b>${m.malipo_info || 'Bado'}</b></span><br><b>Hali:</b> ${m.hali}${fomuBei}${fomuDrv}</div>`;
+        return `<div class="${cls}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Kutoka:</b> ${m.kutoka}<br><b>Kwenda:</b> ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Malipo:</b> <span style="color:#15803d"><b>${m.malipo_info || 'Bado'}</b></span><br><b>Hali:</b> ${m.hali}${fomuBei}${fomuHakiki}${fomuDrv}</div>`;
     }).join("");
 
     let tot55 = Math.round(jumlaKuu * 0.55);
@@ -227,6 +235,12 @@ async function futaDereva(id) {
     if (!confirm("Futa dereva huyu?")) return;
     await fetch("/madereva/" + id, { method: "DELETE", headers: {"x-pin": myPin} });
     await loadMadereva(); loadMaombi(true);
+}
+
+async function hakikiMalipo(id) {
+    let r = await fetch("/hakiki-malipo/" + id, { method: "PUT", headers: {"x-pin": myPin} });
+    let j = await r.json();
+    alert(j.ujumbe); loadMaombi(true);
 }
 </script>
 </body>

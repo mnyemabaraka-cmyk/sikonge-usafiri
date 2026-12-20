@@ -56,12 +56,14 @@ input,textarea{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px
             <p id="hali_txt" style="margin:6px 0">Inasubiri bei...</p>
             <div id="vitufe_bei" style="display:none;margin-top:10px;background:#fff;padding:12px;border-radius:8px;border:1px solid #cbd5e1">
                 <div style="font-size:13px;color:#0f172a;margin-bottom:8px">
-                    <b>💳 Lipa Nauli Ili Kuitisha Dereva:</b><br>
+                    <b>💳 LIPA KWANZA NDIPO UPEWE DEREVA:</b><br>
                     M-Pesa / Mixx / Airtel: <b style="color:#15803d;font-size:15px">0712 000 000</b> (Jina: <b>BEKA SIKONGE</b>)
                 </div>
                 <select id="njia_malipo" style="width:100%;padding:10px;border-radius:6px;border:1px solid #cbd5e1;margin-bottom:6px;font-size:14px">
-                    <option value="Nimelipa kwa Simu (M-Pesa/Tigo/Airtel)">Nimelipa kwa Simu (M-Pesa/Tigo/Airtel)</option>
-                    <option value="Nitalipa Mkononi (Cash)">Nitalipa Mkononi kwa Dereva (Cash)</option>
+                    <option value="M-Pesa">Nimelipa kwa M-Pesa</option>
+                    <option value="Mixx by Yas (Tigo Pesa)">Nimelipa kwa Mixx by Yas (Tigo Pesa)</option>
+                    <option value="Airtel Money">Nimelipa kwa Airtel Money</option>
+                    <option value="HaloPesa">Nimelipa kwa HaloPesa</option>
                 </select>
                 <input id="namba_muamala" placeholder="Weka Jina au Namba ya Muamala (mf. 8K92J...)" style="padding:10px;font-size:14px">
                 <div class="btn-row">
@@ -226,7 +228,7 @@ async function angaliaHali() {
 async function kubaliBei() {
     let njia = document.getElementById("njia_malipo").value;
     let muamala = document.getElementById("namba_muamala").value.trim();
-    if (njia.includes("Simu") && !muamala) {
+    if (!muamala) {
         return alert("Tafadhali weka jina au namba ya muamala uliolipia!");
     }
     let r = await fetch("/abiria-kubali/" + myReqId, {

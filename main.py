@@ -214,15 +214,26 @@ def set_price(oid: int, b: BeiYaAdmin, x_pin: str = Header(default="")):
 
 class MalipoAbiria(BaseModel):
     njia: str
-    muamala: str = ""
+    muamala: str
 
 @app.put("/abiria-kubali/{oid}")
-def passenger_accept(oid: int, m: MalipoAbiria = None):
-    info = f"{m.njia} ({m.muamala})" if (m and m.muamala) else (m.njia if m else "Amekubali Bei")
+def passenger_accept(oid: int, m: MalipoAbiria):
+    if not m.muamala.strip():
+        raise HTTPException(400, "Lazima ulipe kwanza na uweke namba ya muamala!")
+    info = f"{m.njia} - Muamala: {m.muamala.strip()}"
     conn = pata_conn(); c = conn.cursor()
-    c.execute("UPDATE maombi SET hali = %s, malipo_info = %s WHERE id = %s", ("Inasubiri Dereva", info, oid))
+    c.execute("UPDATE maombi SET hali = %s, malipo_info = %s WHERE id = %s", ("Amelipa (Inasubiri Admin Ahakiki)", info, oid))
     conn.commit(); c.close(); conn.close()
-    return {"ujumbe": "Malipo yamethibitishwa! Tunakuunganisha na dereva wa karibu..."}
+    return {"ujumbe": "Taarifa za malipo zimetumwa! Admin anahakiki muamala wako ili akupe dereva."}
+
+@app.put("/hakiki-malipo/{oid}")
+def verify_payment(oid: int, x_pin: str = Header(default="")):
+    if x_pin != PIN_ADMIN:
+        raise HTTPException(401, "Huna ruhusa")
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = %s WHERE id = %s", ("Inasubiri Dereva", oid))
+    conn.commit(); c.close(); conn.close()
+    return {"ujumbe": "Malipo yamehakikiwa! Sasa mpe dereva safari hii."}
 
 @app.put("/abiria-kataa/{oid}")
 def passenger_reject(oid: int):
