@@ -41,7 +41,8 @@ def pata_conn():
             nauli INTEGER,
             hali TEXT,
             dereva TEXT,
-            malipo_info TEXT DEFAULT ''
+            malipo_info TEXT DEFAULT '',
+            gps_kutoka TEXT DEFAULT ''
         )
     """)
     c.execute("""
@@ -68,6 +69,7 @@ def pata_conn():
     c.execute("ALTER TABLE madereva ADD COLUMN IF NOT EXISTS otp TEXT DEFAULT ''")
     c.execute("ALTER TABLE madereva ADD COLUMN IF NOT EXISTS amethibitishwa INTEGER DEFAULT 0")
     c.execute("ALTER TABLE maombi ADD COLUMN IF NOT EXISTS malipo_info TEXT DEFAULT ''")
+    c.execute("ALTER TABLE maombi ADD COLUMN IF NOT EXISTS gps_kutoka TEXT DEFAULT ''")
     conn.commit()
     c.close()
     return conn
@@ -77,6 +79,7 @@ class Ombi(BaseModel):
     simu: str
     kutoka: str
     kwenda: str
+    gps_kutoka: str = ""
 
 class BeiYaAdmin(BaseModel):
     nauli: int
@@ -218,8 +221,8 @@ def futa_dereva(did: int, x_pin: str = Header(default="")):
 @app.post("/request/")
 def add_req(o: Ombi):
     conn = pata_conn(); c = conn.cursor()
-    c.execute("INSERT INTO maombi (abiria, simu, kutoka, kwenda, nauli, hali, dereva, malipo_info) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
-              (o.abiria, o.simu, o.kutoka, o.kwenda, 0, "Inasubiri Bei ya Admin", "", ""))
+    c.execute("INSERT INTO maombi (abiria, simu, kutoka, kwenda, nauli, hali, dereva, malipo_info, gps_kutoka) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+              (o.abiria, o.simu, o.kutoka, o.kwenda, 0, "Inasubiri Bei ya Admin", "", "", o.gps_kutoka))
     oid = c.fetchone()["id"]
     conn.commit(); c.close(); conn.close()
     return {"id": oid, "ujumbe": "Ombi lako limetumwa! Subiri kidogo tunakutumia nauli..."}

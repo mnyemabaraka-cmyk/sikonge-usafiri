@@ -50,7 +50,11 @@ input,textarea{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px
         <h2>Ita Bodaboda Sasa</h2>
         <input id="jina" placeholder="Jina lako (mf. Juma)">
         <input id="simu" placeholder="Namba yako ya simu (mf. 0712...)">
-        <input id="kutoka" placeholder="Upo wapi sasa? (mf. Stendi Kuu / Majengo)">
+        <div style="display:flex;gap:6px;align-items:center">
+            <input id="kutoka" placeholder="Upo wapi sasa? (mf. Stendi Kuu)" style="flex:1">
+            <button type="button" onclick="pataGps()" style="background:#0284c7;color:#fff;border:none;padding:12px 10px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;white-space:nowrap">📍 Tumia GPS</button>
+        </div>
+        <div id="gps_status" style="font-size:12px;color:#15803d;font-weight:700"></div>
         <input id="kwenda" placeholder="Unakwenda wapi? (mf. Tutuo / Ipole)">
         <button class="btn-main" onclick="tuma()">Omba Nauli & Pikipiki</button>
         <div class="status-card" id="hali_box">
@@ -102,6 +106,22 @@ input,textarea{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px
 </div>
 <div class="footer">&copy; 2026 Sikonge Usafiri — Wilaya ya Sikonge, Tabora.</div>
 <script>
+let myGps = "";
+function pataGps() {
+    let st = document.getElementById("gps_status");
+    if (!navigator.geolocation) return alert("Simu yako haina uwezo wa GPS.");
+    st.innerText = "⏳ Inatafuta mahali ulipo...";
+    navigator.geolocation.getCurrentPosition(pos => {
+        myGps = pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
+        st.innerText = "✅ Location yako ya GPS imepatikana! (" + myGps + ")";
+        if (!document.getElementById("kutoka").value.trim()) {
+            document.getElementById("kutoka").value = "Location Yangu ya GPS (" + myGps + ")";
+        }
+    }, err => {
+        st.innerText = "";
+        alert("Imeshindwa kupata GPS. Hakikisha umewasha Location (GPS) kwenye simu yako.");
+    }, { enableHighAccuracy: true, timeout: 10000 });
+}
 let myReqId = localStorage.getItem("sikonge_req_id");
 let ainaMedia = "", dataMedia = "";
 let mediaRecorder = null, audioChunks = [];
@@ -197,7 +217,8 @@ async function tuma() {
         abiria: document.getElementById("jina").value.trim(),
         simu: document.getElementById("simu").value.trim(),
         kutoka: document.getElementById("kutoka").value.trim(),
-        kwenda: document.getElementById("kwenda").value.trim()
+        kwenda: document.getElementById("kwenda").value.trim(),
+        gps_kutoka: myGps
     };
     if (!body.abiria || !body.simu || !body.kutoka || !body.kwenda) return alert("Tafadhali jaza sehemu zote nne!");
     let r = await fetch("/request/", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
