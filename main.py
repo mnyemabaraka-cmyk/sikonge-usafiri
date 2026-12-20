@@ -3,11 +3,15 @@ import random
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from fastapi import FastAPI, HTTPException, Header
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 app = FastAPI(title="Sikonge Usafiri")
 PIN_ADMIN = os.getenv("PIN_ADMIN", "1234")
+
+@app.exception_handler(Exception)
+async def onyesha_kosa(request, exc):
+    return JSONResponse(status_code=500, content={"detail": f"Kosa la Database: {str(exc)}"})
 
 def pata_url():
     url = os.getenv("DATABASE_URL", "").strip()
@@ -50,6 +54,16 @@ def pata_conn():
             amethibitishwa INTEGER DEFAULT 0
         )
     """)
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS maoni (
+            id SERIAL PRIMARY KEY,
+            jina TEXT,
+            ujumbe TEXT,
+            aina_media TEXT DEFAULT '',
+            data_media TEXT DEFAULT '',
+            muda TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
     c.execute("ALTER TABLE madereva ADD COLUMN IF NOT EXISTS otp TEXT DEFAULT ''")
     c.execute("ALTER TABLE madereva ADD COLUMN IF NOT EXISTS amethibitishwa INTEGER DEFAULT 0")
     conn.commit()
@@ -71,6 +85,12 @@ class DerevaMpya(BaseModel):
     pikipiki: str
     pin: str
 
+class MaoniMpya(BaseModel):
+    jina: str
+    ujumbe: str
+    aina_media: str = ""
+    data_media: str = ""
+
 @app.get("/", response_class=HTMLResponse)
 def nyumbani():
     return open("home.html", encoding="utf-8").read()
@@ -87,6 +107,32 @@ def admin_page():
 def check_admin(x_pin: str = Header(default="")):
     if x_pin != PIN_ADMIN:
         raise HTTPException(401, "PIN ya Admin si sahihi")
+    return {"ok": True}
+
+@app.post("/maoni/")
+def tuma_maoni(m: MaoniMpya):
+    if len(m.data_media) > 6_000_000:
+        raise HTTPException(400, "Faili ni kubwa mno! Weka picha, sauti, au video fupi (chini ya 4MB).")
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("INSERT INTO maoni (jina, ujumbe, aina_media, data_media) VALUES (%s, %s, %s, %s)",
+              (m.jina.strip(), m.ujumbe.strip(), m.aina_media, m.data_media))
+    conn.commit(); c.close(); conn.close()
+    return {"ujumbe": "Asante! Maoni yako yamepokewa na kuchapishwa."}
+
+@app.get("/maoni/")
+def pata_maoni():
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("SELECT * FROM maoni ORDER BY id DESC LIMIT 20")
+    res = [dict(r) for r in c.fetchall()]; c.close(); conn.close()
+    return {"maoni": res}
+
+@app.delete("/maoni/{mid}")
+def futa_maoni(mid: int, x_pin: str = Header(default="")):
+    if x_pin != PIN_ADMIN:
+        raise HTTPException(401, "Huna ruhusa")
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("DELETE FROM maoni WHERE id = %s", (mid,))
+    conn.commit(); c.close(); conn.close()
     return {"ok": True}
 
 @app.post("/thibitisha-otp/")
@@ -126,7 +172,7 @@ def sajili_dereva(d: DerevaMpya, x_pin: str = Header(default="")):
         conn.rollback(); c.close(); conn.close()
         raise HTTPException(400, "Namba hii ya simu tayari imesajiliwa!")
     c.close(); conn.close()
-    return {"otp": otp_code, "ujumbe": f"Dereva {d.jina} amesajiliwa! OTP yake ni: {otp_code} na PIN ni: {d.pin}"}
+    return {"otp": otp_code, "ujumbe": f"Dereva {d.jina} amesajiliwa! OTP: {otp_code}, PIN: {d.pin}"}
 
 @app.get("/madereva/")
 def orodha_madereva(x_pin: str = Header(default="")):

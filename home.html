@@ -13,9 +13,9 @@ body{background:#f8fafc;color:#1e293b;line-height:1.5}
 .hero h1{font-size:30px;font-weight:800;margin-bottom:8px}
 .hero p{font-size:15px;color:#dcfce7;max-width:520px;margin:0 auto 20px}
 .container{max-width:900px;margin:-25px auto 30px;padding:0 15px}
-.booking-card{background:#fff;padding:24px;border-radius:14px;box-shadow:0 10px 25px rgba(0,0,0,0.08);max-width:500px;margin:0 auto 35px}
+.booking-card{background:#fff;padding:24px;border-radius:14px;box-shadow:0 10px 25px rgba(0,0,0,0.08);max-width:520px;margin:0 auto 35px}
 .booking-card h2{font-size:20px;color:#0f172a;margin-bottom:15px;text-align:center}
-input{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #cbd5e1;font-size:15px}
+input,textarea{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #cbd5e1;font-size:15px}
 .btn-main{width:100%;padding:14px;margin-top:10px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer}
 .status-card{background:#fefce8;border:1px solid #fde047;border-left:5px solid #eab308;padding:15px;border-radius:8px;margin-top:15px;display:none}
 .status-bei{background:#f0fdf4;border-color:#86efac;border-left-color:#16a34a}
@@ -24,23 +24,25 @@ input{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #c
 .btn-kataa{background:#dc2626}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
 .service-card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.05);border:1px solid #e2e8f0}
+.reviews-sec{background:#fff;padding:24px;border-radius:14px;box-shadow:0 4px 15px rgba(0,0,0,0.06);max-width:600px;margin:35px auto}
+.rev-item{background:#f8fafc;border:1px solid #e2e8f0;padding:14px;border-radius:10px;margin-top:12px}
+.rev-item img, .rev-item video{max-width:100%;border-radius:8px;margin-top:8px;max-height:280px}
+.rev-item audio{width:100%;margin-top:8px}
+.rec-btn{background:#dc2626;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;width:100%;margin-top:6px}
 .driver-banner{background:#0f172a;color:#fff;padding:28px 20px;border-radius:14px;margin-top:35px;text-align:center}
 .driver-banner a{display:inline-block;background:#eab308;color:#0f172a;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:15px;margin-top:10px}
 .footer{text-align:center;padding:25px;color:#64748b;font-size:13px;border-top:1px solid #e2e8f0;margin-top:40px}
 </style>
 </head>
 <body>
-
 <div class="navbar">
     <div class="logo">🏍️ Sikonge Usafiri</div>
     <div class="nav-links"><a href="/dereva">Ingia Dereva</a></div>
 </div>
-
 <div class="hero">
     <h1>Safiri popote Sikonge.</h1>
     <p>Usafiri wa uhakika wa bodaboda mjini Sikonge na vijiji vyote jirani—haraka, salama, na kwa nauli nafuu.</p>
 </div>
-
 <div class="container">
     <div class="booking-card">
         <h2>Ita Bodaboda Sasa</h2>
@@ -49,7 +51,6 @@ input{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #c
         <input id="kutoka" placeholder="Upo wapi sasa? (mf. Stendi Kuu / Majengo)">
         <input id="kwenda" placeholder="Unakwenda wapi? (mf. Tutuo / Ipole)">
         <button class="btn-main" onclick="tuma()">Omba Nauli & Pikipiki</button>
-
         <div class="status-card" id="hali_box">
             <strong>Hali ya Safari Yako:</strong>
             <p id="hali_txt" style="margin:6px 0">Inasubiri bei...</p>
@@ -60,24 +61,122 @@ input{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #c
             <button onclick="angaliaHali()" style="width:100%;padding:8px;margin-top:10px;background:#475569;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px">Sasisha Hali Sasa</button>
         </div>
     </div>
-
     <div class="grid">
         <div class="service-card"><h3>🏍️ Bodaboda za Mjini</h3><p>Stendi Kuu, Sokoni, Hospitali ya Wilaya, na Halmashauri.</p></div>
         <div class="service-card"><h3>🛣️ Safari za Vijijini</h3><p>Ipole, Tutuo, Kiloli, Kipanga, na maeneo yote ya wilaya.</p></div>
         <div class="service-card"><h3>📦 Usafirishaji Mizigo</h3><p>Tuma vifurushi na mizigo midogo kwa usalama.</p></div>
     </div>
-
+    <div class="reviews-sec">
+        <h2 style="text-align:center;color:#0f172a;margin-bottom:6px">💬 Maoni & Ushuhuda wa Wateja</h2>
+        <p style="text-align:center;color:#64748b;font-size:14px;margin-bottom:14px">Tuma ujumbe, picha, sauti, au video fupi kuhusu huduma zetu</p>
+        <input id="m_jina" placeholder="Jina lako (mf. Amina)">
+        <textarea id="m_ujumbe" rows="2" placeholder="Andika maoni au ujumbe wako hapa..."></textarea>
+        <label style="font-size:13px;font-weight:700;color:#334155">📎 Ambatisha Picha, Video, au Faili la Sauti (Chini ya 4MB):</label>
+        <input type="file" id="m_file" accept="image/*,audio/*,video/*" onchange="somaFaili()">
+        <button type="button" class="rec-btn" id="btn_rec" onclick="rekodiSauti()">🎙️ Au Rekodi Sauti Moja kwa Moja</button>
+        <div id="media_status" style="font-size:13px;color:#15803d;font-weight:700;margin-top:6px"></div>
+        <button class="btn-main" id="btn_tuma_maoni" onclick="tumaMaoni()">Tuma Maoni Yako</button>
+        <h3 style="margin-top:24px;border-top:1px solid #e2e8f0;padding-top:15px">Maoni ya Hivi Karibuni:</h3>
+        <div id="orodha_maoni"></div>
+    </div>
     <div class="driver-banner">
         <h2>Je, wewe ni Dereva wa Bodaboda Sikonge?</h2>
         <p>Ingia kwenye akaunti yako ya dereva kupokea safari za abiria na kuongeza kipato chako.</p>
         <a href="/dereva">Ingia Kituo cha Madereva →</a>
     </div>
 </div>
-
 <div class="footer">&copy; 2026 Sikonge Usafiri — Wilaya ya Sikonge, Tabora.</div>
-
 <script>
 let myReqId = localStorage.getItem("sikonge_req_id");
+let ainaMedia = "", dataMedia = "";
+let mediaRecorder = null, audioChunks = [];
+
+function somaFaili() {
+    let f = document.getElementById("m_file").files[0];
+    if (!f) { ainaMedia = ""; dataMedia = ""; return; }
+    if (f.size > 4 * 1024 * 1024) {
+        alert("Faili ni kubwa mno! Chagua picha, sauti, au video fupi chini ya 4MB.");
+        document.getElementById("m_file").value = "";
+        return;
+    }
+    let reader = new FileReader();
+    reader.onload = e => {
+        dataMedia = e.target.result;
+        if (f.type.startsWith("image/")) ainaMedia = "image";
+        else if (f.type.startsWith("audio/")) ainaMedia = "audio";
+        else if (f.type.startsWith("video/")) ainaMedia = "video";
+        document.getElementById("media_status").innerText = "✅ Faili limepakiwa: " + f.name;
+    };
+    reader.readAsDataURL(f);
+}
+
+async function rekodiSauti() {
+    let btn = document.getElementById("btn_rec");
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        btn.innerText = "🎙️ Au Rekodi Sauti Moja kwa Moja";
+        btn.style.background = "#dc2626";
+        return;
+    }
+    try {
+        let stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+            let blob = new Blob(audioChunks, { type: "audio/webm" });
+            let reader = new FileReader();
+            reader.onload = e => {
+                dataMedia = e.target.result;
+                ainaMedia = "audio";
+                document.getElementById("media_status").innerText = "✅ Sauti yako imerekodiwa tayari kutumwa!";
+            };
+            reader.readAsDataURL(blob);
+            stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        btn.innerText = "⏹️ Bonyeza Kusimamisha Kurekodi...";
+        btn.style.background = "#0f172a";
+    } catch(err) {
+        alert("Imeshindwa kufungua maikrofoni. Hakikisha umeruhusu maikrofoni kwenye kivinjari.");
+    }
+}
+
+async function tumaMaoni() {
+    let jina = document.getElementById("m_jina").value.trim();
+    let ujumbe = document.getElementById("m_ujumbe").value.trim();
+    if (!jina || (!ujumbe && !dataMedia)) return alert("Jaza jina lako na ujumbe au weka picha/sauti/video!");
+    let btn = document.getElementById("btn_tuma_maoni");
+    btn.disabled = true; btn.innerText = "Inatuma...";
+    let r = await fetch("/maoni/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ jina: jina, ujumbe: ujumbe, aina_media: ainaMedia, data_media: dataMedia })
+    });
+    let j = await r.json();
+    btn.disabled = false; btn.innerText = "Tuma Maoni Yako";
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    document.getElementById("m_ujumbe").value = "";
+    document.getElementById("m_file").value = "";
+    document.getElementById("media_status").innerText = "";
+    ainaMedia = ""; dataMedia = "";
+    pakiaMaoni();
+}
+
+async function pakiaMaoni() {
+    let r = await fetch("/maoni/");
+    if (!r.ok) return;
+    let d = await r.json();
+    document.getElementById("orodha_maoni").innerHTML = d.maoni.map(m => {
+        let mediaHtml = "";
+        if (m.aina_media === "image" && m.data_media) mediaHtml = `<img src="${m.data_media}">`;
+        if (m.aina_media === "audio" && m.data_media) mediaHtml = `<audio controls src="${m.data_media}"></audio>`;
+        if (m.aina_media === "video" && m.data_media) mediaHtml = `<video controls src="${m.data_media}"></video>`;
+        return `<div class="rev-item"><b>👤 ${m.jina}</b><p style="margin-top:4px">${m.ujumbe}</p>${mediaHtml}</div>`;
+    }).join("") || "Kuwa wa kwanza kutuma maoni yako!";
+}
+
 async function tuma() {
     let body = {
         abiria: document.getElementById("jina").value.trim(),
@@ -126,6 +225,7 @@ async function kataaBei() {
     alert(j.ujumbe);
     angaliaHali();
 }
+pakiaMaoni();
 if (myReqId) angaliaHali();
 setInterval(() => { if (myReqId) angaliaHali(); }, 5000);
 </script>
