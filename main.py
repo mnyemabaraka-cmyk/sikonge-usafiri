@@ -1,21 +1,52 @@
 import os
-import sqlite3
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 app = FastAPI(title="Sikonge Usafiri")
 PIN_ADMIN = os.getenv("PIN_ADMIN", "1234")
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+
+def pata_conn():
+    if not DATABASE_URL:
+        raise HTTPException(500, "DATABASE_URL haijawekwa kwenye Render!")
+    return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
 
 def anza_db():
-    conn = sqlite3.connect("sikonge.db")
+    if not DATABASE_URL:
+        return
+    conn = pata_conn()
     c = conn.cursor()
-    c.execute("CREATE TABLE IF NOT EXISTS maombi (id INTEGER PRIMARY KEY AUTOINCREMENT, abiria TEXT, simu TEXT, kutoka TEXT, kwenda TEXT, nauli INTEGER, hali TEXT, dereva TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS madereva (id INTEGER PRIMARY KEY AUTOINCREMENT, jina TEXT, simu TEXT UNIQUE, pikipiki TEXT, pin TEXT)")
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS maombi (
+            id SERIAL PRIMARY KEY,
+            abiria TEXT,
+            simu TEXT,
+            kutoka TEXT,
+            kwenda TEXT,
+            nauli INTEGER,
+            hali TEXT,
+            dereva TEXT
+        )
+    """)
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS madereva (
+            id SERIAL PRIMARY KEY,
+            jina TEXT,
+            simu TEXT UNIQUE,
+            pikipiki TEXT,
+            pin TEXT
+        )
+    """)
     conn.commit()
+    c.close()
     conn.close()
 
-anza_db()
+@app.on_event("startup")
+def startup_event():
+    anza_db()
 
 class Ombi(BaseModel):
     abiria: str
@@ -52,9 +83,9 @@ def check_admin(x_pin: str = Header(default="")):
 
 @app.post("/dereva-login/")
 def dereva_login(simu: str, x_pin: str = Header(default="")):
-    conn = sqlite3.connect("sikonge.db"); conn.row_factory = sqlite3.Row; c = conn.cursor()
-    c.execute("SELECT * FROM madereva WHERE simu = ? AND pin = ?", (simu, x_pin))
-    d = c.fetchone(); conn.close()
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("SELECT * FROM madereva WHERE simu = %s AND pin = %s", (simu, x_pin))
+    d = c.fetchone(); c.close(); conn.close()
     if not d:
         raise HTTPException(401, "Namba ya simu au PIN si sahihi!")
     return dict(d)
@@ -63,95 +94,95 @@ def dereva_login(simu: str, x_pin: str = Header(default="")):
 def sajili_dereva(d: DerevaMpya, x_pin: str = Header(default="")):
     if x_pin != PIN_ADMIN:
         raise HTTPException(401, "Huna ruhusa")
-    conn = sqlite3.connect("sikonge.db"); c = conn.cursor()
+    conn = pata_conn(); c = conn.cursor()
     try:
-        c.execute("INSERT INTO madereva (jina, simu, pikipiki, pin) VALUES (?, ?, ?, ?)",
+        c.execute("INSERT INTO madereva (jina, simu, pikipiki, pin) VALUES (%s, %s, %s, %s)",
                   (d.jina, d.simu, d.pikipiki, d.pin))
         conn.commit()
-    except sqlite3.IntegrityError:
-        conn.close()
+    except psycopg2.IntegrityError:
+        conn.rollback(); c.close(); conn.close()
         raise HTTPException(400, "Namba hii ya simu tayari imesajiliwa!")
-    conn.close()
-    return {"ujumbe": f"Dereva {d.jina} amesajiliwa! Mpe Simu: {d.simu} na PIN: {d.pin}."}
+    c.close(); conn.close()
+    return {"ujumbe": f"Dereva {d.jina} amesajiliwa kwenye Database ya kudumu! Simu: {d.simu}, PIN: {d.pin}"}
 
 @app.get("/madereva/")
 def orodha_madereva(x_pin: str = Header(default="")):
     if x_pin != PIN_ADMIN:
         raise HTTPException(401, "Huna ruhusa")
-    conn = sqlite3.connect("sikonge.db"); conn.row_factory = sqlite3.Row; c = conn.cursor()
+    conn = pata_conn(); c = conn.cursor()
     c.execute("SELECT * FROM madereva ORDER BY id DESC")
-    res = [dict(r) for r in c.fetchall()]; conn.close()
+    res = [dict(r) for r in c.fetchall()]; c.close(); conn.close()
     return {"madereva": res}
 
 @app.delete("/madereva/{did}")
 def futa_dereva(did: int, x_pin: str = Header(default="")):
     if x_pin != PIN_ADMIN:
         raise HTTPException(401, "Huna ruhusa")
-    conn = sqlite3.connect("sikonge.db"); c = conn.cursor()
-    c.execute("DELETE FROM madereva WHERE id = ?", (did,))
-    conn.commit(); conn.close()
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("DELETE FROM madereva WHERE id = %s", (did,))
+    conn.commit(); c.close(); conn.close()
     return {"ok": True}
 
 @app.post("/request/")
 def add_req(o: Ombi):
-    conn = sqlite3.connect("sikonge.db"); c = conn.cursor()
-    c.execute("INSERT INTO maombi (abiria, simu, kutoka, kwenda, nauli, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("INSERT INTO maombi (abiria, simu, kutoka, kwenda, nauli, hali, dereva) VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
               (o.abiria, o.simu, o.kutoka, o.kwenda, 0, "Inasubiri Bei ya Admin", ""))
-    oid = c.lastrowid
-    conn.commit(); conn.close()
+    oid = c.fetchone()["id"]
+    conn.commit(); c.close(); conn.close()
     return {"id": oid, "ujumbe": "Ombi lako limetumwa! Subiri kidogo tunakutumia nauli..."}
 
 @app.put("/weka-bei/{oid}")
 def set_price(oid: int, b: BeiYaAdmin, x_pin: str = Header(default="")):
     if x_pin != PIN_ADMIN:
         raise HTTPException(401, "PIN ya Admin si sahihi")
-    conn = sqlite3.connect("sikonge.db"); c = conn.cursor()
-    c.execute("UPDATE maombi SET nauli = ?, hali = ? WHERE id = ?", (b.nauli, "Bei Imetumwa (Inasubiri Abiria Akubali)", oid))
-    conn.commit(); conn.close()
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("UPDATE maombi SET nauli = %s, hali = %s WHERE id = %s", (b.nauli, "Bei Imetumwa (Inasubiri Abiria Akubali)", oid))
+    conn.commit(); c.close(); conn.close()
     return {"ujumbe": f"Bei ya Tsh {b.nauli:,} imetumwa kwa abiria!"}
 
 @app.put("/abiria-kubali/{oid}")
 def passenger_accept(oid: int):
-    conn = sqlite3.connect("sikonge.db"); c = conn.cursor()
-    c.execute("UPDATE maombi SET hali = ? WHERE id = ?", ("Inasubiri Dereva", oid))
-    conn.commit(); conn.close()
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = %s WHERE id = %s", ("Inasubiri Dereva", oid))
+    conn.commit(); c.close(); conn.close()
     return {"ujumbe": "Umekubali nauli! Tunakuunganisha na dereva wa karibu..."}
 
 @app.put("/abiria-kataa/{oid}")
 def passenger_reject(oid: int):
-    conn = sqlite3.connect("sikonge.db"); c = conn.cursor()
-    c.execute("UPDATE maombi SET hali = ? WHERE id = ?", ("Abiria Amekataa Bei", oid))
-    conn.commit(); conn.close()
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = %s WHERE id = %s", ("Abiria Amekataa Bei", oid))
+    conn.commit(); c.close(); conn.close()
     return {"ujumbe": "Ombi limeghairiwa."}
 
 @app.get("/ombi/{oid}")
 def get_one_req(oid: int):
-    conn = sqlite3.connect("sikonge.db"); conn.row_factory = sqlite3.Row; c = conn.cursor()
-    c.execute("SELECT * FROM maombi WHERE id = ?", (oid,))
-    r = c.fetchone(); conn.close()
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("SELECT * FROM maombi WHERE id = %s", (oid,))
+    r = c.fetchone(); c.close(); conn.close()
     if not r:
         raise HTTPException(404, "Halijapatikana")
     return dict(r)
 
 @app.get("/maombi/")
 def get_req():
-    conn = sqlite3.connect("sikonge.db"); conn.row_factory = sqlite3.Row; c = conn.cursor()
+    conn = pata_conn(); c = conn.cursor()
     c.execute("SELECT * FROM maombi ORDER BY id DESC")
-    res = [dict(r) for r in c.fetchall()]; conn.close()
+    res = [dict(r) for r in c.fetchall()]; c.close(); conn.close()
     return {"maombi": res}
 
 @app.put("/kubali/{oid}")
 def acc_req(oid: int, simu: str, x_pin: str = Header(default="")):
-    conn = sqlite3.connect("sikonge.db"); conn.row_factory = sqlite3.Row; c = conn.cursor()
+    conn = pata_conn(); c = conn.cursor()
     if x_pin == PIN_ADMIN:
-        c.execute("SELECT * FROM madereva WHERE simu = ?", (simu,))
+        c.execute("SELECT * FROM madereva WHERE simu = %s", (simu,))
     else:
-        c.execute("SELECT * FROM madereva WHERE simu = ? AND pin = ?", (simu, x_pin))
+        c.execute("SELECT * FROM madereva WHERE simu = %s AND pin = %s", (simu, x_pin))
     d = c.fetchone()
     if not d:
-        conn.close()
+        c.close(); conn.close()
         raise HTTPException(401, "Dereva hajapatikana!")
     taarifa_dereva = f"{d['jina']} ({d['pikipiki']} - {d['simu']})"
-    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na {taarifa_dereva}", taarifa_dereva, oid))
-    conn.commit(); conn.close()
+    c.execute("UPDATE maombi SET hali = %s, dereva = %s WHERE id = %s", (f"Imekubaliwa na {taarifa_dereva}", taarifa_dereva, oid))
+    conn.commit(); c.close(); conn.close()
     return {"ujumbe": f"Safari imekabidhiwa kwa {d['jina']}!"}
