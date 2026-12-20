@@ -1,21 +1,28 @@
 import os
+import traceback
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from fastapi import FastAPI, HTTPException, Header
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 app = FastAPI(title="Sikonge Usafiri")
 PIN_ADMIN = os.getenv("PIN_ADMIN", "1234")
 
+@app.exception_handler(Exception)
+async def onyesha_kosa(request, exc):
+    return JSONResponse(status_code=500, content={"detail": f"Kosa la Database: {str(exc)}"})
+
 def pata_url():
     url = os.getenv("DATABASE_URL", "").strip()
-    # Safisha kama ilinakiliwa na neno psql '...'
     if url.startswith("psql "):
         url = url[5:].strip()
     url = url.strip("'\"")
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
+    if url and "sslmode=" not in url:
+        sep = "&" if "?" in url else "?"
+        url += f"{sep}sslmode=require"
     return url
 
 def pata_conn():
