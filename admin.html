@@ -21,7 +21,8 @@ button.action{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:
 .card-ok{background:#e8f5e9;border-left:5px solid #2e7d32}
 .drv-item{background:#f3e5f5;padding:12px;margin-top:8px;border-radius:6px;border-left:5px solid #6a1b9a}
 .tot-box{background:#14532d;color:#fff;padding:16px;border-radius:10px;text-align:center;margin-bottom:15px}
-.tot-num{font-size:28px;font-weight:800;color:#fde047;margin-top:4px}
+.tot-num{font-size:26px;font-weight:800;color:#fde047;margin-top:4px}
+.drv-earn{background:#eff6ff;padding:10px;margin-top:8px;border-radius:6px;border-left:5px solid #0277bd;font-size:14px}
 .pay-item{background:#f8fafc;padding:10px;margin-top:8px;border-radius:6px;border:1px solid #cbd5e1;border-left:5px solid #15803d;font-size:14px}
 .btn-del{width:auto;background:#c62828;color:#fff;border:none;border-radius:4px;padding:6px 10px;margin-top:6px;font-size:13px;cursor:pointer}
 .btn-sms{display:inline-block;background:#0277bd;color:#fff;padding:7px 12px;border-radius:4px;text-decoration:none;font-size:13px;font-weight:bold;margin-top:6px}
@@ -60,10 +61,12 @@ button.action{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:
 </div>
 <div id="sec_mapato" style="display:none">
 <div class="tot-box">
-<div style="font-size:14px">JUMLA YA MAPATO (100%) | KAMPUNI (45%) & DEREVA (55%)</div>
+<div style="font-size:13px">💰 JUMLA YA MAPATO (100%)</div>
 <div class="tot-num" id="jumla_mapato">Tsh 0</div>
 </div>
-<h3 style="margin-top:0">Rekodi ya Malipo ya Wateja (Siri ya Admin)</h3>
+<h3 style="color:#0277bd;margin-top:0">🏍️ Mchanganuo wa Kila Dereva (55%)</h3>
+<div id="mapato_madereva" style="margin-bottom:20px"></div>
+<h3 style="margin-top:0">📋 Rekodi ya Safari Zote</h3>
 <div id="mapato_list"></div>
 </div>
 </div>
@@ -118,21 +121,43 @@ async function loadMaombi(force) {
     if (!force && document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) return;
     let r = await fetch("/maombi/"); let d = await r.json();
     let opts = maderevaWote.map(x => `<option value="${x.simu}">${x.jina} (${x.pikipiki})</option>`).join("");
-    let jumlaKuu = 0, mapatoHtml = "";
+    let jumlaKuu = 0, mapatoHtml = "", hesabuDereva = {};
+    maderevaWote.forEach(drv => { hesabuDereva[drv.simu] = { jina: drv.jina, pikipiki: drv.pikipiki, jumla: 0, safari: 0 }; });
+
     document.getElementById("maombi_list").innerHTML = d.maombi.map(m => {
         let subiriBei = m.hali === "Inasubiri Bei ya Admin";
         let subiriDrv = m.hali === "Inasubiri Dereva";
         let imekubaliwa = m.hali.startsWith("Imekubaliwa");
         if (imekubaliwa || subiriDrv) {
             jumlaKuu += m.nauli;
-            mapatoHtml += `<div class="pay-item"><b>#${m.id} Mteja: ${m.abiria}</b> (${m.simu})<br>Safari: ${m.kutoka} -> ${m.kwenda}<br>Kiasi: <b style="color:#15803d">Tsh ${m.nauli.toLocaleString()}</b> | Dereva: ${m.dereva || 'Anatafutwa'}</div>`;
+            let drv55 = Math.round(m.nauli * 0.55);
+            let adm45 = m.nauli - drv55;
+            mapatoHtml += `<div class="pay-item"><b>#${m.id} Mteja: ${m.abiria}</b> (${m.simu})<br>Safari: ${m.kutoka} -> ${m.kwenda}<br>Nauli: <b>Tsh ${m.nauli.toLocaleString()}</b> | Dereva (55%): <b style="color:#0277bd">Tsh ${drv55.toLocaleString()}</b> | Admin (45%): <b style="color:#15803d">Tsh ${adm45.toLocaleString()}</b><br>Dereva: ${m.dereva || 'Anatafutwa'}</div>`;
+        }
+        if (imekubaliwa && m.dereva) {
+            for (let simuKey in hesabuDereva) {
+                if (m.dereva.includes(simuKey)) {
+                    hesabuDereva[simuKey].jumla += m.nauli;
+                    hesabuDereva[simuKey].safari += 1;
+                }
+            }
         }
         let cls = subiriBei ? "card" : (subiriDrv ? "card card-wait" : "card card-ok");
         let fomuBei = subiriBei ? `<input type="number" id="bei_${m.id}" placeholder="Andika Nauli Tsh (mf. 2000)"><button class="action" onclick="tumaBei(${m.id})">Tuma Bei kwa Abiria</button>` : "";
         let fomuDrv = subiriDrv ? `<select id="drv_${m.id}">${opts}</select><button class="action" style="background:#2e7d32" onclick="kabidhiDereva(${m.id})">Mpe Dereva Huyu Safari</button>` : "";
         return `<div class="${cls}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Kutoka:</b> ${m.kutoka}<br><b>Kwenda:</b> ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}<br><b>Hali:</b> ${m.hali}${fomuBei}${fomuDrv}</div>`;
     }).join("");
-    document.getElementById("jumla_mapato").innerText = "Tsh " + jumlaKuu.toLocaleString() + "<div style=\"font-size:14px;color:#fff;margin-top:4px\">Kampuni (45%): Tsh " + Math.round(jumlaKuu*0.45).toLocaleString() + " | Madereva (55%): Tsh " + Math.round(jumlaKuu*0.55).toLocaleString() + "</div>";
+
+    let tot55 = Math.round(jumlaKuu * 0.55);
+    let tot45 = jumlaKuu - tot55;
+    document.getElementById("jumla_mapato").innerHTML = `Tsh ${jumlaKuu.toLocaleString()}<div style="font-size:13px;color:#fff;margin-top:6px">Kampuni/Admin (45%): <b>Tsh ${tot45.toLocaleString()}</b> | Madereva (55%): <b>Tsh ${tot55.toLocaleString()}</b></div>`;
+
+    let drvListHtml = Object.values(hesabuDereva).map(x => {
+        let yake55 = Math.round(x.jumla * 0.55);
+        let yako45 = x.jumla - yake55;
+        return `<div class="drv-earn"><b>🏍️ ${x.jina}</b> (${x.pikipiki}) — Safari: <b>${x.safari}</b><br>Jumla Aliyokusanya: <b>Tsh ${x.jumla.toLocaleString()}</b><br>Pesa ya Dereva (55%): <b style="color:#0277bd">Tsh ${yake55.toLocaleString()}</b> | Yako Admin (45%): <b style="color:#15803d">Tsh ${yako45.toLocaleString()}</b></div>`;
+    }).join("");
+    document.getElementById("mapato_madereva").innerHTML = drvListHtml || "<p style='color:#666'>Bado hakuna dereva aliyesajiliwa.</p>";
     document.getElementById("mapato_list").innerHTML = mapatoHtml || "<p style='color:#666'>Bado hakuna malipo yaliyorekodiwa.</p>";
 }
 async function tumaBei(id) {
@@ -172,7 +197,7 @@ async function loadMadereva() {
     maderevaWote = d.madereva;
     let siteUrl = window.location.origin + "/dereva";
     document.getElementById("madereva_list").innerHTML = maderevaWote.map(x => {
-        let hali = x.amethibitishwa ? "Amethibitishwa" : "Anasubiri OTP";
+        let hali = x.amethibitishwa ? "<span style='color:green'>Amethibitishwa</span>" : "<span style='color:red'>Anasubiri OTP</span>";
         let ujumbe = `Sikonge Usafiri: Karibu ${x.jina}! Fungua ${siteUrl} weka Simu: ${x.simu}, OTP: ${x.otp}, PIN: ${x.pin}`;
         return `<div class="drv-item"><b>${x.jina}</b> (${x.pikipiki}) - ${hali}<br>Simu: <b>${x.simu}</b> | OTP: <b>${x.otp}</b> | PIN: <b>${x.pin}</b><br><a class="btn-sms" href="sms:${x.simu}?body=${encodeURIComponent(ujumbe)}">Tuma SMS ya Kawaida</a> <button class="btn-del" onclick="futaDereva(${x.id})">Futa</button></div>`;
     }).join("");
