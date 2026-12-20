@@ -31,7 +31,7 @@ button{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:pointer
 <div class="km" id="km_txt">Umbali Uliopimwa: 0.0 km</div>
 
 <h3>Maombi ya Abiria (Weka Nauli)</h3>
-<button onclick="loadMaombi()" style="background:#0277bd">Sasisha Maombi</button>
+<button onclick="loadMaombi(true)" style="background:#0277bd">🔄 Sasisha Maombi Mapya</button>
 <div id="maombi_list"></div>
 </div>
 </div>
@@ -44,8 +44,8 @@ async function login() {
     myPin = p;
     document.getElementById("lock").style.display = "none";
     document.getElementById("panel").style.display = "block";
-    startMap(); loadMaombi();
-    setInterval(loadMaombi, 5000);
+    startMap(); loadMaombi(true);
+    setInterval(() => loadMaombi(false), 6000);
 }
 function startMap() {
     if (typeof L === "undefined") return;
@@ -70,7 +70,9 @@ function clearMap() {
     if (line) map.removeLayer(line);
     document.getElementById("km_txt").innerText = "Umbali Uliopimwa: 0.0 km";
 }
-async function loadMaombi() {
+async function loadMaombi(force) {
+    // Usifute skrini ikiwa Admin anaandika bei kwenye kisanduku
+    if (!force && document.activeElement && document.activeElement.tagName === "INPUT") return;
     let r = await fetch("/maombi/"); let d = await r.json();
     document.getElementById("maombi_list").innerHTML = d.maombi.map(m => {
         let subiriBei = m.hali === "Inasubiri Bei ya Admin";
@@ -83,7 +85,7 @@ async function tumaBei(id) {
     if (!nauli) return alert("Andika kiasi cha nauli kwanza!");
     let r = await fetch("/weka-bei/" + id, { method: "PUT", headers: {"Content-Type":"application/json", "x-pin": myPin}, body: JSON.stringify({nauli: nauli}) });
     let j = await r.json();
-    alert(j.ujumbe); loadMaombi();
+    alert(j.ujumbe); loadMaombi(true);
 }
 </script>
 </body>
