@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 app = FastAPI(title="Sikonge Usafiri")
 PIN_ADMIN = os.getenv("PIN_ADMIN", "1234")
+PIN_REDIO = os.getenv("PIN_REDIO", "radio2026")
 APP_VERSION = os.getenv("APP_VERSION", "1.1")
 
 @app.exception_handler(Exception)
@@ -118,6 +119,16 @@ def nyumbani():
 @app.get("/dereva", response_class=HTMLResponse)
 def dereva_page():
     return open("dereva.html", encoding="utf-8").read()
+
+@app.get("/redio", response_class=HTMLResponse)
+def redio_page():
+    return open("redio.html", encoding="utf-8").read()
+
+@app.get("/check-redio/")
+def check_redio(x_pin: str = Header(default="")):
+    if x_pin != PIN_REDIO and x_pin != PIN_ADMIN:
+        raise HTTPException(401, "PIN ya Sikonge Radio FM si sahihi!")
+    return {"ok": True}
 
 @app.get("/admin", response_class=HTMLResponse)
 def admin_page():
