@@ -237,10 +237,11 @@ function onyeshaKwenyeRamani(gpsStr, jinaAbiria, mahali) {
 function funguaGoogleMaps(lengo, isSafari, kwenda) {
     let dest = encodeURIComponent(lengo);
     let url = "";
+    let base = "https://www.google.com" + "/maps/dir/?api=1&";
     if (isSafari) {
-        url = "https://google.com" + dest + "&destination=" + encodeURIComponent(kwenda + ", Sikonge, Tanzania") + "&travelmode=driving";
+        url = base + "origin=" + dest + "&destination=" + encodeURIComponent(kwenda + ", Sikonge, Tanzania") + "&travelmode=driving";
     } else {
-        url = "https://google.com" + dest + "&travelmode=driving";
+        url = base + "destination=" + dest + "&travelmode=driving";
     }
     window.open(url, "_blank");
 }
