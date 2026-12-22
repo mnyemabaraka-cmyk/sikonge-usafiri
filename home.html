@@ -338,6 +338,47 @@ async function wekaApp() {
     }
 }
 </script>
+
+<div id="force_update_box" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.95);z-index:99999;color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
+    <div style="font-size:54px;margin-bottom:10px">🚀</div>
+    <h2 style="font-size:24px;color:#fde047;margin-bottom:8px">Maboresho Mapya Yamefika!</h2>
+    <p style="font-size:15px;color:#e2e8f0;max-width:400px;margin-bottom:20px">Tumeboresha mfumo wa Sikonge Usafiri. Tafadhali bonyeza kitufe hapa chini kusasisha App yako ili uendelee kupata huduma.</p>
+    <button onclick="fanyaUpdate()" style="background:#16a34a;color:#fff;border:none;padding:15px 28px;border-radius:10px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 4px 15px rgba(22,163,74,0.4)">🔄 Sasisha App Sasa (Update)</button>
+</div>
+<script>
+let localVer = localStorage.getItem("sikonge_app_ver");
+async function kaguaUpdate() {
+    try {
+        let r = await fetch("/app-version/?t=" + Date.now());
+        if (!r.ok) return;
+        let d = await r.json();
+        if (!localVer) {
+            localStorage.setItem("sikonge_app_ver", d.version);
+            localVer = d.version;
+        } else if (localVer !== d.version) {
+            document.getElementById("force_update_box").style.display = "flex";
+        }
+    } catch(e) {}
+}
+async function fanyaUpdate() {
+    try {
+        let r = await fetch("/app-version/?t=" + Date.now());
+        let d = await r.json();
+        localStorage.setItem("sikonge_app_ver", d.version);
+        if ("caches" in window) {
+            let names = await caches.keys();
+            await Promise.all(names.map(n => caches.delete(n)));
+        }
+        if ("serviceWorker" in navigator) {
+            let regs = await navigator.serviceWorker.getRegistrations();
+            for (let reg of regs) await reg.update();
+        }
+    } catch(e) {}
+    window.location.reload(true);
+}
+kaguaUpdate();
+setInterval(kaguaUpdate, 15000);
+</script>
 </body>
 
 </html>

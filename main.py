@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 app = FastAPI(title="Sikonge Usafiri")
 PIN_ADMIN = os.getenv("PIN_ADMIN", "1234")
+APP_VERSION = os.getenv("APP_VERSION", "1.1")
 
 @app.exception_handler(Exception)
 async def onyesha_kosa(request, exc):
@@ -173,6 +174,10 @@ def tuma_kijiwe(m: MesejiDereva, x_pin: str = Header(default="")):
               (d["jina"], d["simu"], d["pikipiki"], m.ujumbe.strip()))
     conn.commit(); c.close(); conn.close()
     return {"ok": True}
+
+@app.get("/app-version/")
+def get_version():
+    return {"version": APP_VERSION}
 
 @app.get("/check-admin/")
 def check_admin(x_pin: str = Header(default="")):
