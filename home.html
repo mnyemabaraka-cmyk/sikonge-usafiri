@@ -34,9 +34,69 @@ input,textarea{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px
 .driver-banner{background:#0f172a;color:#fff;padding:28px 20px;border-radius:14px;margin-top:35px;text-align:center}
 .driver-banner a{display:inline-block;background:#eab308;color:#0f172a;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:15px;margin-top:10px}
 .footer{text-align:center;padding:25px;color:#64748b;font-size:13px;border-top:1px solid #e2e8f0;margin-top:40px}
+
+#splash{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a 0%,#14532d 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999999;transition:opacity 0.6s ease;overflow:hidden}
+.road-box{width:280px;height:140px;position:relative;overflow:hidden;border-bottom:4px solid #fde047;margin-bottom:15px}
+.boda-ride{position:absolute;bottom:6px;left:35px;animation:rideBounce 0.35s infinite alternate ease-in-out}
+.wheel-spin{transform-box:fill-box;transform-origin:center;animation:spinWheel 0.4s linear infinite}
+.road-lines{position:absolute;bottom:0;left:0;width:560px;height:4px;background:repeating-linear-gradient(90deg,#fff 0,#fff 25px,transparent 25px,transparent 50px);animation:moveRoad 0.5s linear infinite}
+@keyframes rideBounce{from{transform:translateY(0px)}to{transform:translateY(-4px)}}
+@keyframes spinWheel{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes moveRoad{from{transform:translateX(0)}to{transform:translateX(-50px)}}
 </style>
 </head>
 <body>
+<div id="splash">
+    <div class="road-box">
+        <div class="boda-ride">
+            <svg width="200" height="125" viewBox="0 0 220 130" fill="none">
+                <g class="wheel-spin">
+                    <circle cx="48" cy="100" r="22" stroke="#1e293b" stroke-width="7" fill="#cbd5e1"/>
+                    <circle cx="48" cy="100" r="10" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+                </g>
+                <g class="wheel-spin">
+                    <circle cx="172" cy="100" r="22" stroke="#1e293b" stroke-width="7" fill="#cbd5e1"/>
+                    <circle cx="172" cy="100" r="10" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+                </g>
+                <path d="M48 100 L88 72 L138 72 L172 100" stroke="#dc2626" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M72 72 L130 72 L145 58 L160 65" stroke="#eab308" stroke-width="7" stroke-linecap="round"/>
+                <rect x="65" y="64" width="62" height="10" rx="5" fill="#0f172a"/>
+                <circle cx="164" cy="60" r="6" fill="#fef08a"/>
+                <path d="M170 56 L210 46 L210 74 L170 64 Z" fill="rgba(254,240,138,0.28)"/>
+                <circle cx="78" cy="26" r="10" fill="#f59e0b"/>
+                <path d="M68 25 C68 15, 88 15, 88 25 Z" fill="#0284c7"/>
+                <path d="M76 38 L72 64 L92 64 L94 86" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M78 44 L104 52" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="122" cy="22" r="10" fill="#f59e0b"/>
+                <path d="M112 22 C112 11, 133 11, 133 22 Z" fill="#16a34a"/>
+                <path d="M120 34 L116 64 L136 66 L138 92" stroke="#22c55e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M122 40 L152 54" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div class="road-lines"></div>
+    </div>
+    <h1 style="font-size:28px;font-weight:800;color:#fde047;letter-spacing:0.5px">Sikonge Usafiri</h1>
+    <p style="color:#dcfce7;font-size:14px;margin-top:4px">Tunakuunganisha na Safari Yako...</p>
+</div>
+<script>
+setTimeout(function() {
+    var s = document.getElementById("splash");
+    if (s) {
+        s.style.opacity = "0";
+        setTimeout(function() { s.style.display = "none"; }, 600);
+    }
+}, 5000);
+</script>
+
+<script>
+setTimeout(function() {
+    var s = document.getElementById("splash");
+    if (s) {
+        s.style.opacity = "0";
+        setTimeout(function() { s.style.display = "none"; }, 600);
+    }
+}, 5000);
+</script>
 <div class="navbar">
     <div class="logo">🏍️ Sikonge Usafiri</div>
     <div class="nav-links"><a href="/dereva">Ingia Dereva</a></div>
