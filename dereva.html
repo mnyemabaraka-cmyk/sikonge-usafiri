@@ -190,3 +190,175 @@ async function tumaChat() {
 </script>
 </body>
 </html>
+<script>
+let lastReady = -1, dPin = "", dSimu = "", dJina = "";
+let dMap = null, drvMarker = null, paxMarker = null, routeLine = null, myGps = null;
+
+function anzaRamani() {
+    if (typeof L === "undefined" || dMap) return;
+    dMap = L.map("drv_map").setView([-5.6333, 32.7667], 14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19}).addTo(dMap);
+    setTimeout(() => dMap.invalidateSize(), 300);
+    if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(pos => {
+            myGps = [pos.coords.latitude, pos.coords.longitude];
+            if (!drvMarker) {
+                drvMarker = L.marker(myGps).addTo(dMap).bindPopup("🏍️ Ulipo Wewe (Dereva)");
+                dMap.setView(myGps, 15);
+            } else {
+                drvMarker.setLatLng(myGps);
+            }
+        }, () => {}, { enableHighAccuracy: true });
+    }
+}
+
+function onyeshaKwenyeRamani(gpsStr, jinaAbiria, mahali) {
+    if (!dMap) anzaRamani();
+    if (!gpsStr || !gpsStr.includes(",")) {
+        document.getElementById("map_info").innerText = "Abiria huyu hakuwasha GPS (" + mahali + "). Tumia kitufe cha Google Maps.";
+        return;
+    }
+    let parts = gpsStr.split(",");
+    let pLat = parseFloat(parts[0]), pLon = parseFloat(parts[1]);
+    let paxPos = [pLat, pLon];
+    if (paxMarker) dMap.removeLayer(paxMarker);
+    if (routeLine) dMap.removeLayer(routeLine);
+    paxMarker = L.marker(paxPos).addTo(dMap).bindPopup("👤 Abiria: " + jinaAbiria).openPopup();
+    if (myGps) {
+        routeLine = L.polyline([myGps, paxPos], {color: "#16a34a", weight: 5}).addTo(dMap);
+        dMap.fitBounds([myGps, paxPos], {padding: [35, 35]});
+    } else {
+        dMap.setView(paxPos, 16);
+    }
+    document.getElementById("map_info").innerText = "📍 Ramani inaonyesha alipo " + jinaAbiria;
+    document.getElementById("drv_map").scrollIntoView({behavior: "smooth"});
+}
+
+function funguaGoogleMaps(lengo, isSafari, kwenda) {
+    let dest = encodeURIComponent(lengo);
+    let url = "";
+    if (isSafari) {
+        url = "https://google.com" + dest + "&destination=" + encodeURIComponent(kwenda + ", Sikonge, Tanzania") + "&travelmode=driving";
+    } else {
+        url = "https://google.com" + dest + "&travelmode=driving";
+    }
+    window.open(url, "_blank");
+}
+
+function pigaKengele() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+        o1.type = "triangle"; o1.frequency.setValueAtTime(784, ctx.currentTime);
+        g1.gain.setValueAtTime(0.35, ctx.currentTime);
+        o1.connect(g1); g1.connect(ctx.destination);
+        o1.start(); o1.stop(ctx.currentTime + 0.2);
+        const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+        o2.type = "triangle"; o2.frequency.setValueAtTime(1046.5, ctx.currentTime + 0.22);
+        g2.gain.setValueAtTime(0.35, ctx.currentTime + 0.22);
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.start(ctx.currentTime + 0.22); o2.stop(ctx.currentTime + 0.5);
+    } catch(e) {}
+}
+
+function chaguaTab(t) {
+    document.getElementById("sec_safari").style.display = t === "safari" ? "block" : "none";
+    document.getElementById("sec_kijiwe").style.display = t === "kijiwe" ? "block" : "none";
+    document.getElementById("tb1").className = "tab-btn" + (t === "safari" ? " tab-active" : "");
+    document.getElementById("tb2").className = "tab-btn" + (t === "kijiwe" ? " tab-active" : "");
+    if (t === "safari" && dMap) setTimeout(() => dMap.invalidateSize(), 200);
+    if (t === "kijiwe") pakiaKijiwe(true);
+}
+
+function onyeshaOtp() { document.getElementById("lock").style.display = "none"; document.getElementById("otp_box").style.display = "block"; }
+function rudiLogin() { document.getElementById("otp_box").style.display = "none"; document.getElementById("lock").style.display = "block"; }
+
+async function thibitishaOtp() {
+    let simu = document.getElementById("o_simu").value.trim();
+    let otp = document.getElementById("o_code").value.trim();
+    if (!simu || !otp) return alert("Jaza namba ya simu na OTP!");
+    let r = await fetch(`/thibitisha-otp/?simu=${encodeURIComponent(simu)}&otp=${encodeURIComponent(otp)}`, { method: "POST" });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe); document.getElementById("d_simu").value = simu; rudiLogin();
+}
+
+async function login() {
+    dSimu = document.getElementById("d_simu").value.trim();
+    dPin = document.getElementById("d_pin").value.trim();
+    if (!dSimu || !dPin) return alert("Jaza namba ya simu na PIN!");
+    let r = await fetch("/dereva-login/?simu=" + encodeURIComponent(dSimu), { method: "POST", headers: {"x-pin": dPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    dJina = j.jina;
+    document.getElementById("lock").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+    document.getElementById("welcome").innerText = `Karibu Kazini, ${j.jina} (${j.pikipiki})`;
+    anzaRamani(); pakia(); pakiaKijiwe(true);
+    setInterval(() => { pakia(); pakiaKijiwe(false); }, 5000);
+}
+
+async function pakia() {
+    let r = await fetch("/maombi/"); let d = await r.json();
+    let mapatoYangu = 0;
+    let tayari = d.maombi.filter(m => m.hali === "Inasubiri Dereva" || m.hali.startsWith("Imekubaliwa"));
+    let mpyaCount = d.maombi.filter(m => m.hali === "Inasubiri Dereva").length;
+    if (lastReady !== -1 && mpyaCount > lastReady) { pigaKengele(); }
+    lastReady = mpyaCount;
+
+    document.getElementById("list").innerHTML = tayari.map(m => {
+        let ok = m.hali.startsWith("Imekubaliwa");
+        let niYangu = ok && m.dereva && m.dereva.includes(dSimu);
+        let gawio = Math.round(m.nauli * 0.55);
+        if (niYangu) mapatoYangu += gawio;
+        let btn = !ok ? `<button class="action" onclick="kubali(${m.id})" style="background:#2e7d32;margin-top:8px">Kubali Safari Hii (Utapata Tsh ${gawio.toLocaleString()})</button>` : "";
+        let gawioTxt = niYangu ? `<br><span style="color:#15803d"><b>Gawio Lako (55%): Tsh ${gawio.toLocaleString()}</b></span>` : "";
+        let lengoAbiria = m.gps_kutoka ? m.gps_kutoka : (m.kutoka + ", Sikonge, Tanzania");
+        let gpsBadge = m.gps_kutoka ? `<span style="background:#dcfce7;color:#15803d;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:bold">GPS Imepatikana</span>` : "";
+        let navBtns = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+            <button type="button" onclick="onyeshaKwenyeRamani('${m.gps_kutoka || ''}', '${m.abiria}', '${m.kutoka}')" style="flex:1;background:#0369a1;color:#fff;border:none;padding:8px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer">🗺️ Onyesha Hapa</button>
+            <button type="button" onclick="funguaGoogleMaps('${lengoAbiria.replace(/'/g, "")}', false, '')" style="flex:1;background:#16a34a;color:#fff;border:none;padding:8px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer">🧭 Navigator (Mfwate)</button>
+            <button type="button" onclick="funguaGoogleMaps('${lengoAbiria.replace(/'/g, "")}', true, '${m.kwenda.replace(/'/g, "")}')" style="flex:1;background:#0f172a;color:#fff;border:none;padding:8px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer">🛣️ Njia ya Safari</button>
+        </div>`;
+        return `<div class="card ${ok?'done':''}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu}) ${gpsBadge}<br><b>Safari:</b> ${m.kutoka} ➔ ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}${gawioTxt}<br><b>Hali:</b> ${m.hali}${navBtns}${btn}</div>`;
+    }).join("");
+    document.getElementById("my_earnings").innerText = "Tsh " + mapatoYangu.toLocaleString();
+}
+
+async function kubali(id) {
+    let r = await fetch(`/kubali/${id}?simu=${encodeURIComponent(dSimu)}`, { method: "PUT", headers: {"x-pin": dPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe); pakia();
+}
+
+async function pakiaKijiwe(scroll) {
+    let r = await fetch("/kijiwe-madereva/?simu=" + encodeURIComponent(dSimu), { headers: {"x-pin": dPin} });
+    if (!r.ok) return;
+    let d = await r.json();
+    let cb = document.getElementById("chat_list");
+    cb.innerHTML = d.meseji.map(m => {
+        let niMimi = m.jina === dJina;
+        return `<div class="msg-item ${niMimi?'msg-me':''}"><b>${m.jina}</b> <span style="font-size:11px;color:#64748b">(${m.pikipiki})</span><br>${m.ujumbe}</div>`;
+    }).join("") || "<p style='color:#64748b;font-size:13px'>Anzisha mazungumzo na madereva wenzako!</p>";
+    if (scroll) cb.scrollTop = cb.scrollHeight;
+    document.getElementById("wenzake_list").innerHTML = d.madereva.map(w =>
+        `<div class="drv-row"><div><b>🏍️ ${w.jina}</b><br><span style="font-size:12px;color:#64748b">${w.pikipiki} • ${w.simu}</span></div><a href="tel:${w.simu}" class="call-btn">📞 Piga</a></div>`
+    ).join("");
+}
+
+async function tumaChat() {
+    let inp = document.getElementById("chat_txt");
+    let txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = "";
+    await fetch("/kijiwe-meseji/", {
+        method: "POST",
+        headers: {"Content-Type":"application/json", "x-pin": dPin},
+        body: JSON.stringify({ simu: dSimu, ujumbe: txt })
+    });
+    pakiaKijiwe(true);
+}
+</script>
+</body>
+</html>
