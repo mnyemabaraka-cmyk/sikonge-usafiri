@@ -184,7 +184,8 @@ async function pakiaKijiwe(scroll) {
     let cb = document.getElementById("chat_list");
     cb.innerHTML = d.meseji.map(m => {
         let niMimi = m.jina === dJina;
-        return `<div class="msg-item ${niMimi?'msg-me':''}"><b>${m.jina}</b> <span style="font-size:11px;color:#64748b">(${m.pikipiki})</span><br>${m.ujumbe}</div>`;
+        let btnPiga = (!niMimi && m.simu) ? `<a href="tel:${m.simu}" style="float:right;background:#15803d;color:#fff;text-decoration:none;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:bold">📞 Piga</a>` : "";
+        return `<div class="msg-item ${niMimi?'msg-me':''}">${btnPiga}<b>${m.jina}</b> <span style="font-size:11px;color:#64748b">(${m.pikipiki})</span><br><div style="margin-top:4px">${m.ujumbe}</div></div>`;
     }).join("") || "<p style='color:#64748b;font-size:13px'>Anzisha mazungumzo na madereva wenzako!</p>";
     if (scroll) cb.scrollTop = cb.scrollHeight;
 
@@ -357,7 +358,8 @@ async function pakiaKijiwe(scroll) {
     let cb = document.getElementById("chat_list");
     cb.innerHTML = d.meseji.map(m => {
         let niMimi = m.jina === dJina;
-        return `<div class="msg-item ${niMimi?'msg-me':''}"><b>${m.jina}</b> <span style="font-size:11px;color:#64748b">(${m.pikipiki})</span><br>${m.ujumbe}</div>`;
+        let btnPiga = (!niMimi && m.simu) ? `<a href="tel:${m.simu}" style="float:right;background:#15803d;color:#fff;text-decoration:none;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:bold">📞 Piga</a>` : "";
+        return `<div class="msg-item ${niMimi?'msg-me':''}">${btnPiga}<b>${m.jina}</b> <span style="font-size:11px;color:#64748b">(${m.pikipiki})</span><br><div style="margin-top:4px">${m.ujumbe}</div></div>`;
     }).join("") || "<p style='color:#64748b;font-size:13px'>Anzisha mazungumzo na madereva wenzako!</p>";
     if (scroll) cb.scrollTop = cb.scrollHeight;
     document.getElementById("wenzake_list").innerHTML = d.madereva.map(w =>

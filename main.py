@@ -70,10 +70,12 @@ def pata_conn():
     c.execute("ALTER TABLE madereva ADD COLUMN IF NOT EXISTS amethibitishwa INTEGER DEFAULT 0")
     c.execute("ALTER TABLE maombi ADD COLUMN IF NOT EXISTS malipo_info TEXT DEFAULT ''")
     c.execute("ALTER TABLE maombi ADD COLUMN IF NOT EXISTS gps_kutoka TEXT DEFAULT ''")
+    c.execute("ALTER TABLE chat_madereva ADD COLUMN IF NOT EXISTS simu TEXT DEFAULT ''")
     c.execute("""
         CREATE TABLE IF NOT EXISTS chat_madereva (
             id SERIAL PRIMARY KEY,
             jina TEXT,
+            simu TEXT DEFAULT '',
             pikipiki TEXT,
             ujumbe TEXT,
             muda TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -167,8 +169,8 @@ def tuma_kijiwe(m: MesejiDereva, x_pin: str = Header(default="")):
     if not d:
         c.close(); conn.close()
         raise HTTPException(401, "Huna ruhusa")
-    c.execute("INSERT INTO chat_madereva (jina, pikipiki, ujumbe) VALUES (%s, %s, %s)",
-              (d["jina"], d["pikipiki"], m.ujumbe.strip()))
+    c.execute("INSERT INTO chat_madereva (jina, simu, pikipiki, ujumbe) VALUES (%s, %s, %s, %s)",
+              (d["jina"], d["simu"], d["pikipiki"], m.ujumbe.strip()))
     conn.commit(); c.close(); conn.close()
     return {"ok": True}
 
