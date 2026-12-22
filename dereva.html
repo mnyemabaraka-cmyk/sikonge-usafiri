@@ -5,15 +5,23 @@
 <title>Sikonge Usafiri - Dereva</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:15px}
-.box{max-width:500px;margin:auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
-h1{color:#0277bd;text-align:center}
-input,button{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
-button{background:#0277bd;color:#fff;border:none;font-weight:bold;cursor:pointer}
-.earn-box{background:#14532d;color:#fff;padding:15px;border-radius:10px;text-align:center;margin:10px 0}
-.earn-num{font-size:26px;font-weight:800;color:#fde047;margin-top:4px}
+.box{max-width:520px;margin:auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+h1{color:#0277bd;text-align:center;margin-bottom:10px}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tab-btn{flex:1;padding:11px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:#1e293b;font-size:14px}
+.tab-active{background:#0277bd;color:#fff}
+input,button.action{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px solid #ccc;box-sizing:border-box;font-size:15px}
+button.action{background:#0277bd;color:#fff;border:none;font-weight:bold;cursor:pointer}
+.earn-box{background:#14532d;color:#fff;padding:14px;border-radius:10px;text-align:center;margin:10px 0}
+.earn-num{font-size:24px;font-weight:800;color:#fde047;margin-top:4px}
 .card{background:#fff8e1;padding:12px;border-radius:6px;margin-top:10px;border-left:5px solid #ffa000}
 .done{background:#e8f5e9;border-left:5px solid #2e7d32}
 .otp-link{color:#6a1b9a;font-weight:bold;cursor:pointer;display:block;margin-top:12px;text-decoration:underline}
+.chat-box{height:250px;overflow-y:auto;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px}
+.msg-item{background:#fff;padding:8px 10px;border-radius:8px;margin-bottom:8px;border:1px solid #e2e8f0;font-size:14px}
+.msg-me{background:#dcfce7;border-color:#86efac}
+.drv-row{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:10px;border-radius:8px;margin-top:6px;border:1px solid #e2e8f0;font-size:14px}
+.call-btn{background:#15803d;color:#fff;text-decoration:none;padding:6px 12px;border-radius:6px;font-weight:bold;font-size:13px}
 </style>
 </head>
 <body>
@@ -22,28 +30,46 @@ button{background:#0277bd;color:#fff;border:none;font-weight:bold;cursor:pointer
 <div id="lock" style="text-align:center">
 <input id="d_simu" placeholder="Namba Yako ya Simu (mf. 0712...)">
 <input type="password" id="d_pin" placeholder="Ingiza PIN Yako" style="text-align:center">
-<button onclick="login()">Ingia Kazini</button>
+<button class="action" onclick="login()">Ingia Kazini</button>
 <span class="otp-link" onclick="onyeshaOtp()">Mara ya kwanza? Thibitisha Namba kwa OTP</span>
 </div>
 <div id="otp_box" style="display:none;text-align:center">
 <h3>Thibitisha Namba Yako</h3>
 <input id="o_simu" placeholder="Namba Yako ya Simu (mf. 0712...)">
 <input id="o_code" placeholder="Ingiza Namba ya OTP" style="text-align:center">
-<button onclick="thibitishaOtp()" style="background:#6a1b9a">Thibitisha OTP</button>
+<button class="action" onclick="thibitishaOtp()" style="background:#6a1b9a">Thibitisha OTP</button>
 <span class="otp-link" onclick="rudiLogin()">Rudi Kwenye Kuingia (Login)</span>
 </div>
 <div id="panel" style="display:none">
-<p id="welcome" style="font-weight:bold;color:#1b5e20;text-align:center"></p>
+<p id="welcome" style="font-weight:bold;color:#1b5e20;text-align:center;margin:0"></p>
 <div class="earn-box">
-<div style="font-size:13px">💰 MAPATO YAKO YA LEO (55% YA SAFARI ZAKO)</div>
+<div style="font-size:12px">💰 MAPATO YAKO (55% YA SAFARI ZAKO)</div>
 <div class="earn-num" id="my_earnings">Tsh 0</div>
 </div>
-<button onclick="pakia()" style="background:#555">Sasisha Maombi Tayari</button><button onclick="pigaKengele()" style="background:#0f172a;padding:8px;font-size:13px">🔔 Jaribu Mlio wa Safari</button>
+<div class="tabs">
+<button id="tb1" class="tab-btn tab-active" onclick="chaguaTab('safari')">1. Safari Zangu</button>
+<button id="tb2" class="tab-btn" onclick="chaguaTab('kijiwe')">2. Kijiwe & Chat</button>
+</div>
+<div id="sec_safari">
+<button class="action" onclick="pakia()" style="background:#555">Sasisha Maombi Tayari</button>
+<button class="action" onclick="pigaKengele()" style="background:#0f172a;padding:8px;font-size:13px">🔔 Jaribu Mlio wa Safari</button>
 <div id="list"></div>
+</div>
+<div id="sec_kijiwe" style="display:none">
+<h3 style="margin:6px 0;color:#0f172a">💬 Gumzo la Madereva Wote</h3>
+<div class="chat-box" id="chat_list"></div>
+<div style="display:flex;gap:6px">
+<input id="chat_txt" placeholder="Andika ujumbe kwa madereva..." style="flex:1;margin:0">
+<button onclick="tumaChat()" style="width:auto;background:#15803d;color:#fff;border:none;padding:0 16px;border-radius:6px;font-weight:bold;cursor:pointer">Tuma</button>
+</div>
+<h3 style="margin:18px 0 6px;color:#0f172a">🏍️ Madereva Wenzako Sikonge</h3>
+<div id="wenzake_list"></div>
+</div>
 </div>
 </div>
 <script>
-let lastReady = -1;
+let lastReady = -1, dPin = "", dSimu = "", dJina = "";
+
 function pigaKengele() {
     try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -60,7 +86,15 @@ function pigaKengele() {
         o2.start(ctx.currentTime + 0.22); o2.stop(ctx.currentTime + 0.5);
     } catch(e) {}
 }
-let dPin = "", dSimu = "";
+
+function chaguaTab(t) {
+    document.getElementById("sec_safari").style.display = t === "safari" ? "block" : "none";
+    document.getElementById("sec_kijiwe").style.display = t === "kijiwe" ? "block" : "none";
+    document.getElementById("tb1").className = "tab-btn" + (t === "safari" ? " tab-active" : "");
+    document.getElementById("tb2").className = "tab-btn" + (t === "kijiwe" ? " tab-active" : "");
+    if (t === "kijiwe") pakiaKijiwe(true);
+}
+
 function onyeshaOtp() {
     document.getElementById("lock").style.display = "none";
     document.getElementById("otp_box").style.display = "block";
@@ -87,11 +121,12 @@ async function login() {
     let r = await fetch("/dereva-login/?simu=" + encodeURIComponent(dSimu), { method: "POST", headers: {"x-pin": dPin} });
     let j = await r.json();
     if (!r.ok) return alert(j.detail);
+    dJina = j.jina;
     document.getElementById("lock").style.display = "none";
     document.getElementById("panel").style.display = "block";
     document.getElementById("welcome").innerText = `Karibu Kazini, ${j.jina} (${j.pikipiki})`;
-    pakia();
-    setInterval(pakia, 5000);
+    pakia(); pakiaKijiwe(true);
+    setInterval(() => { pakia(); pakiaKijiwe(false); }, 5000);
 }
 async function pakia() {
     let r = await fetch("/maombi/"); let d = await r.json();
@@ -100,14 +135,22 @@ async function pakia() {
     let mpyaCount = d.maombi.filter(m => m.hali === "Inasubiri Dereva").length;
     if (lastReady !== -1 && mpyaCount > lastReady) { pigaKengele(); }
     lastReady = mpyaCount;
+
     document.getElementById("list").innerHTML = tayari.map(m => {
         let ok = m.hali.startsWith("Imekubaliwa");
         let niYangu = ok && m.dereva && m.dereva.includes(dSimu);
         let gawio = Math.round(m.nauli * 0.55);
         if (niYangu) mapatoYangu += gawio;
-        let btn = !ok ? `<button onclick="kubali(${m.id})" style="background:#2e7d32;margin-top:5px">Kubali Safari Hii (Utapata Tsh ${gawio.toLocaleString()})</button>` : "";
+        let btn = !ok ? `<button class="action" onclick="kubali(${m.id})" style="background:#2e7d32;margin-top:8px">Kubali Safari Hii (Utapata Tsh ${gawio.toLocaleString()})</button>` : "";
         let gawioTxt = niYangu ? `<br><span style="color:#15803d"><b>Gawio Lako (55%): Tsh ${gawio.toLocaleString()}</b></span>` : "";
-        return `<div class="card ${ok?'done':''}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Safari:</b> ${m.kutoka} -> ${m.kwenda}<br><b>Nauli ya Abiria:</b> Tsh ${m.nauli.toLocaleString()}${gawioTxt}<br><b>Hali:</b> ${m.hali}${btn}</div>`;
+        let lengoAbiria = m.gps_kutoka ? m.gps_kutoka : (m.kutoka + ", Sikonge, Tabora");
+        let navKutoka = `https://google.com{encodeURIComponent(lengoAbiria)}`;
+        let navSafari = `https://google.com{encodeURIComponent(lengoAbiria)}&destination=${encodeURIComponent(m.kwenda + ", Sikonge, Tabora")}`;
+        let navBtns = `<div style="display:flex;gap:6px;margin-top:8px">
+            <a href="${navKutoka}" target="_blank" style="flex:1;background:#0284c7;color:#fff;text-align:center;padding:8px;border-radius:6px;text-decoration:none;font-size:13px;font-weight:bold">📍 Mfuate Abiria</a>
+            <a href="${navSafari}" target="_blank" style="flex:1;background:#0f172a;color:#fff;text-align:center;padding:8px;border-radius:6px;text-decoration:none;font-size:13px;font-weight:bold">🧭 Njia ya Safari</a>
+        </div>`;
+        return `<div class="card ${ok?'done':''}"><b>#${m.id} Abiria: ${m.abiria}</b> (${m.simu})<br><b>Safari:</b> ${m.kutoka} ➔ ${m.kwenda}<br><b>Nauli:</b> Tsh ${m.nauli.toLocaleString()}${gawioTxt}<br><b>Hali:</b> ${m.hali}${navBtns}${btn}</div>`;
     }).join("");
     document.getElementById("my_earnings").innerText = "Tsh " + mapatoYangu.toLocaleString();
 }
@@ -116,6 +159,33 @@ async function kubali(id) {
     let j = await r.json();
     if (!r.ok) return alert(j.detail);
     alert(j.ujumbe); pakia();
+}
+async function pakiaKijiwe(scroll) {
+    let r = await fetch("/kijiwe-madereva/?simu=" + encodeURIComponent(dSimu), { headers: {"x-pin": dPin} });
+    if (!r.ok) return;
+    let d = await r.json();
+    let cb = document.getElementById("chat_list");
+    cb.innerHTML = d.meseji.map(m => {
+        let niMimi = m.jina === dJina;
+        return `<div class="msg-item ${niMimi?'msg-me':''}"><b>${m.jina}</b> <span style="font-size:11px;color:#64748b">(${m.pikipiki})</span><br>${m.ujumbe}</div>`;
+    }).join("") || "<p style='color:#64748b;font-size:13px'>Anzisha mazungumzo na madereva wenzako!</p>";
+    if (scroll) cb.scrollTop = cb.scrollHeight;
+
+    document.getElementById("wenzake_list").innerHTML = d.madereva.map(w =>
+        `<div class="drv-row"><div><b>🏍️ ${w.jina}</b><br><span style="font-size:12px;color:#64748b">${w.pikipiki} • ${w.simu}</span></div><a href="tel:${w.simu}" class="call-btn">📞 Piga</a></div>`
+    ).join("");
+}
+async function tumaChat() {
+    let inp = document.getElementById("chat_txt");
+    let txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = "";
+    await fetch("/kijiwe-meseji/", {
+        method: "POST",
+        headers: {"Content-Type":"application/json", "x-pin": dPin},
+        body: JSON.stringify({ simu: dSimu, ujumbe: txt })
+    });
+    pakiaKijiwe(true);
 }
 </script>
 </body>

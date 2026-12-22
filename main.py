@@ -70,6 +70,15 @@ def pata_conn():
     c.execute("ALTER TABLE madereva ADD COLUMN IF NOT EXISTS amethibitishwa INTEGER DEFAULT 0")
     c.execute("ALTER TABLE maombi ADD COLUMN IF NOT EXISTS malipo_info TEXT DEFAULT ''")
     c.execute("ALTER TABLE maombi ADD COLUMN IF NOT EXISTS gps_kutoka TEXT DEFAULT ''")
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS chat_madereva (
+            id SERIAL PRIMARY KEY,
+            jina TEXT,
+            pikipiki TEXT,
+            ujumbe TEXT,
+            muda TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
     conn.commit()
     c.close()
     return conn
@@ -128,6 +137,40 @@ def get_icon():
     if os.path.exists("icon.png"):
         return FileResponse("icon.png", media_type="image/png")
     raise HTTPException(404, "Icon haipo")
+
+class MesejiDereva(BaseModel):
+    simu: str
+    ujumbe: str
+
+@app.get("/kijiwe-madereva/")
+def pata_kijiwe(simu: str, x_pin: str = Header(default="")):
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("SELECT * FROM madereva WHERE simu = %s AND pin = %s AND amethibitishwa = 1", (simu, x_pin))
+    if not c.fetchone():
+        c.close(); conn.close()
+        raise HTTPException(401, "Huna ruhusa")
+    c.execute("SELECT jina, simu, pikipiki FROM madereva WHERE amethibitishwa = 1 ORDER BY jina ASC")
+    wenzake = [dict(r) for r in c.fetchall()]
+    c.execute("SELECT * FROM chat_madereva ORDER BY id DESC LIMIT 40")
+    meseji = [dict(r) for r in c.fetchall()]
+    meseji.reverse()
+    c.close(); conn.close()
+    return {"madereva": wenzake, "meseji": meseji}
+
+@app.post("/kijiwe-meseji/")
+def tuma_kijiwe(m: MesejiDereva, x_pin: str = Header(default="")):
+    if not m.ujumbe.strip():
+        raise HTTPException(400, "Andika ujumbe kwanza!")
+    conn = pata_conn(); c = conn.cursor()
+    c.execute("SELECT * FROM madereva WHERE simu = %s AND pin = %s AND amethibitishwa = 1", (m.simu, x_pin))
+    d = c.fetchone()
+    if not d:
+        c.close(); conn.close()
+        raise HTTPException(401, "Huna ruhusa")
+    c.execute("INSERT INTO chat_madereva (jina, pikipiki, ujumbe) VALUES (%s, %s, %s)",
+              (d["jina"], d["pikipiki"], m.ujumbe.strip()))
+    conn.commit(); c.close(); conn.close()
+    return {"ok": True}
 
 @app.get("/check-admin/")
 def check_admin(x_pin: str = Header(default="")):
