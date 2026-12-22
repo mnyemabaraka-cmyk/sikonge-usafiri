@@ -43,11 +43,20 @@ input,textarea{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px
 </div>
 <div class="hero">
     <h1>Safiri popote Sikonge.</h1>
-    <p>Usafiri wa uhakika wa bodaboda mjini Sikonge na vijiji vyote jirani—haraka, salama, na kwa nauli nafuu.</p>
+    <p>Usafiri wa uhakika wa bodaboda mjini Sikonge na vijiji vyote jirani—haraka, salama, na kwa nauli nafuu.</p><div style="margin-top:16px">
+        <button id="btn_install_app" onclick="wekaApp()" style="background:#eab308;color:#0f172a;border:none;padding:12px 24px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.25)">📲 Pakua / Weka App Kwenye Simu</button>
+    </div>
 </div>
 <div class="container">
     <div class="booking-card">
-        <h2>Ita Bodaboda Sasa</h2>
+        
+<div style="margin: 15px 0; text-align: center;">
+    <button id="btn-install" type="button" style="background-color: #15803d; color: white; padding: 12px 20px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;">
+        📲 Pakua App ya Sikonge Usafiri
+    </button>
+</div>
+
+<h2>Ita Bodaboda Sasa</h2>
         <input id="jina" placeholder="Jina lako (mf. Juma)">
         <input id="simu" placeholder="Namba yako ya simu (mf. 0712...)">
         <div style="display:flex;gap:6px;align-items:center">
@@ -279,5 +288,39 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js");
 }
 </script>
+
+<script>
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+});
+document.getElementById("btn-install").addEventListener("click", async () => {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+    } else {
+        alert("Kupakua App: Bonyeza vidoti vitatu (⋮) juu kulia kwenye browser yako, kisha chagua Install app au Add to Home screen.");
+    }
+});
+</script>
+<script>
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+});
+async function wekaApp() {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+    } else {
+        alert("Kuweka App kwenye simu yako:\n\n1. Kwenye Android (Chrome): Bofya nukta tatu (⋮) juu kulia kisha chagua \"Install app\" au \"Add to Home screen\".\n\n2. Kwenye iPhone (Safari): Bofya alama ya Share chini kisha chagua \"Add to Home Screen\".");
+    }
+}
+</script>
 </body>
+
 </html>
