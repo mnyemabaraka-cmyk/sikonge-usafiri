@@ -137,7 +137,7 @@ async function login() {
 function startMap() {
     if (typeof L === "undefined") {
         let el = document.getElementById("map") || document.getElementById("drv_map");
-        if (el) el.innerHTML = "<iframe width=\"100%\" height=\"100%\" frameborder=\"0\" style=\"border:0;border-radius:8px\" src=\"https://google.com\"></iframe>";
+        if (el) el.innerHTML = "<iframe width=\"100%\" height=\"100%\" frameborder=\"0\" style=\"border:0;border-radius:8px\" src=\"https://openstreetmap.org\"></iframe>";
         return;
     }
     map = L.map("map").setView([-5.6333, 32.7667], 14);
