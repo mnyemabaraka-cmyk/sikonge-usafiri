@@ -135,13 +135,9 @@ async function login() {
     setInterval(() => loadMaombi(false), 6000);
 }
 function startMap() {
-    if (typeof L === "undefined") {
-        let el = document.getElementById("map") || document.getElementById("drv_map");
-        if (el) el.innerHTML = "<iframe width=\"100%\" height=\"100%\" frameborder=\"0\" style=\"border:0;border-radius:8px\" src=\"https://www.openstreetmap.org/export/embed.html?bbox=32.72%2C-5.67%2C32.81%2C-5.59&layer=mapnik&marker=-5.6333%2C32.7667\"></iframe>";
-        return;
-    }
+    if (typeof L === "undefined") return;
     map = L.map("map").setView([-5.6333, 32.7667], 14);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19}).addTo(map);
+    L.tileLayer("https://https://cartocdn.com{z}/{x}/{y}.png", {maxZoom:19}).addTo(map);
     setTimeout(() => map.invalidateSize(), 200);
     map.on("click", e => {
         if (pts.length >= 2) clearMap();
