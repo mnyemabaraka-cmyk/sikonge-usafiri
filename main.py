@@ -154,6 +154,12 @@ def get_sw():
         return FileResponse("sw.js", media_type="application/javascript")
     return HTMLResponse("", media_type="application/javascript")
 
+@app.get("/radio-logo.png")
+def get_rlogo():
+    if os.path.exists("radio-logo.png"):
+        return FileResponse("radio-logo.png", media_type="image/png")
+    raise HTTPException(404, "Logo haipo")
+
 @app.get("/icon.png")
 def get_icon():
     if os.path.exists("icon.png"):
