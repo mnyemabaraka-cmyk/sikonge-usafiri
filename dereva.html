@@ -88,7 +88,11 @@ let lastReady = -1, dPin = "", dSimu = "", dJina = "";
 let dMap = null, drvMarker = null, paxMarker = null, routeLine = null, myGps = null;
 
 function anzaRamani() {
-    if (typeof L === "undefined") return;
+    if (typeof L === "undefined") {
+        let el = document.getElementById("map") || document.getElementById("drv_map");
+        if (el) el.innerHTML = "<iframe width=\"100%\" height=\"100%\" frameborder=\"0\" style=\"border:0;border-radius:8px\" src=\"https://google.com\"></iframe>";
+        return;
+    }
     if (!dMap) {
         dMap = L.map("drv_map").setView([-5.6333, 32.7667], 14);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19}).addTo(dMap);
