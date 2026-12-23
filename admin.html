@@ -131,7 +131,7 @@ async function login() {
     myPin = p;
     document.getElementById("lock").style.display = "none";
     document.getElementById("panel").style.display = "block";
-    startMap(); await loadMadereva(); loadMaombi(true);
+    setTimeout(startMap, 300); await loadMadereva(); loadMaombi(true);
     setInterval(() => loadMaombi(false), 6000);
 }
 function startMap() {
