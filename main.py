@@ -134,6 +134,14 @@ def check_redio(x_pin: str = Header(default="")):
 def admin_page():
     return open("admin.html", encoding="utf-8").read()
 
+@app.get("/leaflet.css")
+def get_lcss():
+    return FileResponse("leaflet.css", media_type="text/css")
+
+@app.get("/leaflet.js")
+def get_ljs():
+    return FileResponse("leaflet.js", media_type="application/javascript")
+
 @app.get("/manifest.json")
 def get_manifest():
     if os.path.exists("manifest.json"):
