@@ -2,7 +2,29 @@ import os
 import random
 import psycopg2
 from psycopg2.extras import RealDictCursor
-from fastapi import FastAPI, HTTPException, Header
+import time
+from fastapi import FastAPI, HTTPException, Header, Request
+
+MAJARIBIO_PIN = {}
+
+def kagua_lockout(ip: str):
+    rekodi = MAJARIBIO_PIN.get(ip)
+    if rekodi and rekodi["idadi"] >= 5:
+        baki = int(300 - (time.time() - rekodi["muda"]))
+        if baki > 0:
+            raise HTTPException(429, f"Umekosea PIN mara nyingi! Subiri sekunde {baki} ujaribu tena.")
+        else:
+            MAJARIBIO_PIN.pop(ip, None)
+
+def rekodi_kosa(ip: str):
+    rekodi = MAJARIBIO_PIN.get(ip, {"idadi": 0, "muda": time.time()})
+    rekodi["idadi"] += 1
+    rekodi["muda"] = time.time()
+    MAJARIBIO_PIN[ip] = rekodi
+
+def safisha_kosa(ip: str):
+    MAJARIBIO_PIN.pop(ip, None)
+
 from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from pydantic import BaseModel
 
@@ -205,9 +227,13 @@ def get_version():
     return {"version": APP_VERSION}
 
 @app.get("/check-admin/")
-def check_admin(x_pin: str = Header(default="")):
+def check_admin(request: Request, x_pin: str = Header(default="")):
+    ip = request.client.host if request.client else "unknown"
+    kagua_lockout(ip)
     if x_pin != PIN_ADMIN:
+        rekodi_kosa(ip)
         raise HTTPException(401, "PIN ya Admin si sahihi")
+    safisha_kosa(ip)
     return {"ok": True}
 
 @app.post("/maoni/")
