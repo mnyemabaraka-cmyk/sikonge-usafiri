@@ -35,6 +35,9 @@ button.action{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:
 </style>
 <link rel="stylesheet" href="https://https://unpkg.com" />
 <script src="https://https://unpkg.com"></script>
+<link rel="stylesheet" href="https://https://unpkg.comleaflet.css" />
+<script src="https://https://unpkg.comleaflet.js"></script>
+<script>if(typeof L==="undefined"){document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');}</script>
 </head>
 <body>
 <div class="box">
@@ -139,7 +142,7 @@ async function login() {
 function startMap() {
     if (typeof L === "undefined") return;
     map = L.map("map").setView([-5.6333, 32.7667], 14);
-    L.tileLayer("https://https://cartocdn.com{z}/{x}/{y}.png", {maxZoom:19}).addTo(map);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19}).addTo(map);
     setTimeout(() => map.invalidateSize(), 200);
     map.on("click", e => {
         if (pts.length >= 2) clearMap();

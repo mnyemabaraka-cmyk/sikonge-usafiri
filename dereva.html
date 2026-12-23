@@ -28,6 +28,9 @@ button.action{background:#0277bd;color:#fff;border:none;font-weight:bold;cursor:
 </style>
 <link rel="stylesheet" href="https://https://unpkg.com" />
 <script src="https://https://unpkg.com"></script>
+<link rel="stylesheet" href="https://https://unpkg.comleaflet.css" />
+<script src="https://https://unpkg.comleaflet.js"></script>
+<script>if(typeof L==="undefined"){document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');}</script>
 </head>
 <body>
 <div class="box">
@@ -93,7 +96,7 @@ function anzaRamani() {
     if (typeof L === "undefined") return;
     if (!dMap) {
         dMap = L.map("drv_map").setView([-5.6333, 32.7667], 14);
-        L.tileLayer("https://https://cartocdn.com{z}/{x}/{y}.png", {maxZoom:19}).addTo(dMap);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19}).addTo(dMap);
     }
     setTimeout(() => dMap.invalidateSize(), 300);
     if (navigator.geolocation) {
