@@ -43,7 +43,7 @@ def tuma_sms_nextsms(simu: str, ujumbe: str):
         namba = "255" + namba[1:]
     try:
         r = requests.post(
-            "https://messaging-service.co.tz",
+            "https://messaging-service.co.tz/api/sms/v1/text/single",
             headers={
                 "Authorization": f"Basic {NEXTSMS_TOKEN}",
                 "Content-Type": "application/json",
@@ -332,7 +332,7 @@ def sajili_dereva(d: DerevaMpya, x_pin: str = Header(default="")):
         conn.rollback(); c.close(); conn.close()
         raise HTTPException(400, "Namba hii ya simu tayari imesajiliwa!")
     c.close(); conn.close()
-    ujumbe_sms = f"Karibu Sikonge Usafiri {d.jina}! OTP yako ni {otp_code} na PIN yako ni {d.pin}. Ingia: https://onrender.com"
+    ujumbe_sms = f"Karibu Sikonge Usafiri {d.jina}! OTP yako ni {otp_code} na PIN yako ni {d.pin}. Ingia: https://https://onrender.com"
     hali_sms = tuma_sms_nextsms(d.simu, ujumbe_sms)
     return {"otp": otp_code, "ujumbe": f"Dereva {d.jina} amesajiliwa! OTP: {otp_code}, PIN: {d.pin} | Hali ya SMS: {hali_sms}"}
 
