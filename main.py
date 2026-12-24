@@ -37,15 +37,16 @@ NEXTSMS_SENDER = os.getenv("NEXTSMS_SENDER", "NEXTSMS").strip()
 def tuma_sms_nextsms(simu: str, ujumbe: str):
     if not NEXTSMS_TOKEN:
         return "Haijaunganishwa (Weka NEXTSMS_TOKEN kwenye Render)"
-    # Badilisha 07... kuwa 2557...
     namba = simu.strip().replace(" ", "").replace("+", "")
     if namba.startswith("0"):
         namba = "255" + namba[1:]
+    kanal = os.getenv("NEXTSMS_CHANNEL", "sms").strip()
+    url_v2 = "https://" + "messaging-service.co.tz" + f"/api/{kanal}/v2/text/single"
     try:
         r = requests.post(
-            "https://messaging-service.co.tz/api/sms/v1/text/single",
+            url_v2,
             headers={
-                "Authorization": f"Basic {NEXTSMS_TOKEN}",
+                "Authorization": f"Bearer {NEXTSMS_TOKEN}",
                 "Content-Type": "application/json",
                 "Accept": "application/json"
             },
@@ -56,9 +57,16 @@ def tuma_sms_nextsms(simu: str, ujumbe: str):
             },
             timeout=10
         )
-        if r.status_code in (200, 201):
-            return "SMS Imetumwa kwa Dereva!"
-        return f"NextSMS Ilijibu: {r.text}"
+        data = r.json()
+        if r.status_code in (200, 201) and "messages" in data:
+            st = data["messages"][0].get("status", {})
+            gname = st.get("groupName", "")
+            sname = st.get("name", "")
+            sdesc = st.get("description", "")
+            if gname == "REJECTED":
+                return f"Imekataliwa na NextSMS: {sname} ({sdesc})"
+            return f"SMS Imetumwa! ({sname})"
+        return f"NextSMS ({r.status_code}): {r.text}"
     except Exception as e:
         return f"Kosa la Mtandao SMS: {str(e)}"
 
@@ -332,7 +340,7 @@ def sajili_dereva(d: DerevaMpya, x_pin: str = Header(default="")):
         conn.rollback(); c.close(); conn.close()
         raise HTTPException(400, "Namba hii ya simu tayari imesajiliwa!")
     c.close(); conn.close()
-    ujumbe_sms = f"Karibu Sikonge Usafiri {d.jina}! OTP yako ni {otp_code} na PIN yako ni {d.pin}. Ingia: https://https://onrender.com"
+    ujumbe_sms = f"Karibu Sikonge Usafiri {d.jina}! OTP yako ni {otp_code} na PIN yako ni {d.pin}. Ingia: https://onrender.com"
     hali_sms = tuma_sms_nextsms(d.simu, ujumbe_sms)
     return {"otp": otp_code, "ujumbe": f"Dereva {d.jina} amesajiliwa! OTP: {otp_code}, PIN: {d.pin} | Hali ya SMS: {hali_sms}"}
 
