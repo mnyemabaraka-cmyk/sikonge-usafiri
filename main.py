@@ -415,6 +415,37 @@ def get_one_req(oid: int):
         raise HTTPException(404, "Halijapatikana")
     return dict(r)
 
+@app.delete("/futa-maoni/{maoni_id}")
+def futa_maoni(maoni_id: int, x_pin: str = Header(default="")):
+    if x_pin != PIN_ADMIN:
+        raise HTTPException(401, "PIN ya Admin si sahihi")
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("DELETE FROM maoni WHERE id=%s", (maoni_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Ujumbe/Ushuhuda umefutwa!"}
+
+@app.put("/reset-pin-dereva/{dereva_id}")
+def reset_pin_dereva(dereva_id: int, pin_mpya: str, x_pin: str = Header(default="")):
+    if x_pin != PIN_ADMIN:
+        raise HTTPException(401, "PIN ya Admin si sahihi")
+    if len(pin_mpya.strip()) < 4:
+        raise HTTPException(400, "PIN lazima iwe na angalau tarakimu 4!")
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("UPDATE madereva SET pin=%s WHERE id=%s RETURNING jina, simu", (pin_mpya.strip(), dereva_id))
+    row = c.fetchone()
+    conn.commit()
+    conn.close()
+    if not row:
+        raise HTTPException(404, "Dereva hajapatikana")
+    jina, simu = row
+    sms_res = ""
+    if "tuma_sms_nextsms" in globals():
+        sms_res = " | " + tuma_sms_nextsms(simu, f"Habari {jina}, PIN yako mpya ya Sikonge Usafiri ni {pin_mpya.strip()}.")
+    return {"ujumbe": f"PIN ya {jina} imebadilishwa kuwa {pin_mpya.strip()}!{sms_res}"}
+
 @app.get("/maombi/")
 def get_req():
     conn = pata_conn(); c = conn.cursor()

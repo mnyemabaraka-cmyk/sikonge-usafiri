@@ -10,6 +10,24 @@ async function hakikiMalipo(id) {
     let j = await r.json();
     alert(j.ujumbe); loadMaombi(true);
 }
+async function futaMaoni(id) {
+    if (!confirm("Una uhakika unataka kufuta ushuhuda/ujumbe huu?")) return;
+    let r = await fetch(`/futa-maoni/${id}`, { method: "DELETE", headers: {"x-pin": adminPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    if (typeof loadMaoni === "function") loadMaoni();
+}
+
+async function resetPin(id, jina) {
+    let pMpya = prompt(`Ingiza PIN mpya ya tarakimu 4 kwa ajili ya dereva ${jina}:`);
+    if (!pMpya) return;
+    let r = await fetch(`/reset-pin-dereva/${id}?pin_mpya=${encodeURIComponent(pMpya)}`, { method: "PUT", headers: {"x-pin": adminPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    if (typeof loadMadereva === "function") loadMadereva();
+}
 </script>
 <style>
 body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:15px}
@@ -34,10 +52,64 @@ button.action{background:#e65100;color:#fff;border:none;font-weight:bold;cursor:
 .btn-sms{display:inline-block;background:#0277bd;color:#fff;padding:7px 12px;border-radius:4px;text-decoration:none;font-size:13px;font-weight:bold;margin-top:6px}
 </style>
 <link rel="stylesheet" href="https://https://unpkg.com" />
-<script src="https://https://unpkg.com"></script>
+<script src="https://https://unpkg.com">async function futaMaoni(id) {
+    if (!confirm("Una uhakika unataka kufuta ushuhuda/ujumbe huu?")) return;
+    let r = await fetch(`/futa-maoni/${id}`, { method: "DELETE", headers: {"x-pin": adminPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    if (typeof loadMaoni === "function") loadMaoni();
+}
+
+async function resetPin(id, jina) {
+    let pMpya = prompt(`Ingiza PIN mpya ya tarakimu 4 kwa ajili ya dereva ${jina}:`);
+    if (!pMpya) return;
+    let r = await fetch(`/reset-pin-dereva/${id}?pin_mpya=${encodeURIComponent(pMpya)}`, { method: "PUT", headers: {"x-pin": adminPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    if (typeof loadMadereva === "function") loadMadereva();
+}
+</script>
 <link rel="stylesheet" href="https://https://unpkg.comleaflet.css" />
-<script src="https://https://unpkg.comleaflet.js"></script>
-<script>if(typeof L==="undefined"){document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');}</script>
+<script src="https://https://unpkg.comleaflet.js">async function futaMaoni(id) {
+    if (!confirm("Una uhakika unataka kufuta ushuhuda/ujumbe huu?")) return;
+    let r = await fetch(`/futa-maoni/${id}`, { method: "DELETE", headers: {"x-pin": adminPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    if (typeof loadMaoni === "function") loadMaoni();
+}
+
+async function resetPin(id, jina) {
+    let pMpya = prompt(`Ingiza PIN mpya ya tarakimu 4 kwa ajili ya dereva ${jina}:`);
+    if (!pMpya) return;
+    let r = await fetch(`/reset-pin-dereva/${id}?pin_mpya=${encodeURIComponent(pMpya)}`, { method: "PUT", headers: {"x-pin": adminPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    if (typeof loadMadereva === "function") loadMadereva();
+}
+</script>
+<script>if(typeof L==="undefined"){document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');}async function futaMaoni(id) {
+    if (!confirm("Una uhakika unataka kufuta ushuhuda/ujumbe huu?")) return;
+    let r = await fetch(`/futa-maoni/${id}`, { method: "DELETE", headers: {"x-pin": adminPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    if (typeof loadMaoni === "function") loadMaoni();
+}
+
+async function resetPin(id, jina) {
+    let pMpya = prompt(`Ingiza PIN mpya ya tarakimu 4 kwa ajili ya dereva ${jina}:`);
+    if (!pMpya) return;
+    let r = await fetch(`/reset-pin-dereva/${id}?pin_mpya=${encodeURIComponent(pMpya)}`, { method: "PUT", headers: {"x-pin": adminPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    if (typeof loadMadereva === "function") loadMadereva();
+}
+</script>
 </head>
 <body>
 <div class="box">
@@ -254,6 +326,24 @@ async function hakikiMalipo(id) {
     let r = await fetch("/hakiki-malipo/" + id, { method: "PUT", headers: {"x-pin": myPin} });
     let j = await r.json();
     alert(j.ujumbe); loadMaombi(true);
+}
+async function futaMaoni(id) {
+    if (!confirm("Una uhakika unataka kufuta ushuhuda/ujumbe huu?")) return;
+    let r = await fetch(`/futa-maoni/${id}`, { method: "DELETE", headers: {"x-pin": adminPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    if (typeof loadMaoni === "function") loadMaoni();
+}
+
+async function resetPin(id, jina) {
+    let pMpya = prompt(`Ingiza PIN mpya ya tarakimu 4 kwa ajili ya dereva ${jina}:`);
+    if (!pMpya) return;
+    let r = await fetch(`/reset-pin-dereva/${id}?pin_mpya=${encodeURIComponent(pMpya)}`, { method: "PUT", headers: {"x-pin": adminPin} });
+    let j = await r.json();
+    if (!r.ok) return alert(j.detail);
+    alert(j.ujumbe);
+    if (typeof loadMadereva === "function") loadMadereva();
 }
 </script>
 </body>
