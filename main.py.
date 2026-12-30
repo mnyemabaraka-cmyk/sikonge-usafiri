@@ -1,0 +1,2281 @@
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+@app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ramani & Bei - Sikonge Usafiri</title>
+        <link rel="stylesheet" href="https://unpkg.com" />
+        <script src="https://unpkg.com"></script>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; margin-bottom: 5px; }
+            #ramani { height: 320px; width: 100%; border-radius: 8px; border: 2px solid #ccc; margin: 10px 0; }
+            .umbali-box { background: #e3f2fd; border: 2px solid #0277bd; padding: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #01579b; border-radius: 6px; margin-bottom: 10px; }
+            input, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .btn-reset { background: #555; margin-bottom: 10px; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🗺️ Pima Umbali & Panga Bei</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <p style="font-size:14px; color:#444;"><strong>Maelekezo:</strong> Bofya sehemu ya <b>Kuanzia</b> kwenye ramani ya Sikonge, kisha bofya sehemu ya <b>Kwenda</b> ili uone umbali (km) kabla hujaweka bei yako.</p>
+            
+            <div id="ramani"></div>
+            <button class="btn-reset" onclick="futaAlama()">🔄 Safisha Alama Kwenye Ramani</button>
+            <div class="umbali-box" id="umbali_display">Umbali Uliopimwa: 0.0 km</div>
+
+            <input type="text" id="kutoka" placeholder="Jina la Kuanzia (mf. Stendi Kuu)">
+            <input type="text" id="kwenda" placeholder="Jina la Kwenda (mf. Tutuo)">
+            <input type="number" step="0.1" id="umbali_km" placeholder="Umbali (km) - utajijaza ukibofya ramani">
+            <input type="number" id="bei" placeholder="Sasa weka Nauli yako (Tsh)">
+            <button onclick="ongezaNjia()">Hifadhi Njia na Nauli</button>
+
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+
+        <script>
+            // Ramani ikiwa imelenga Sikonge, Tabora (-5.6333, 32.7667)
+            const map = L.map('ramani').setView([-5.6333, 32.7667], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            let alama = [];
+            let mstari = null;
+
+            function hesabuKm(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                // Tunazidisha na 1.25 kukadiria kona za barabara
+                return (R * c * 1.25).toFixed(1);
+            }
+
+            map.on('click', function(e) {
+                if (alama.length >= 2) {
+                    futaAlama();
+                }
+                const lebo = alama.length === 0 ? "Kuanzia" : "Kwenda";
+                const marker = L.marker(e.latlng).addTo(map).bindPopup(lebo).openPopup();
+                alama.push(marker);
+
+                if (alama.length === 2) {
+                    const p1 = alama[0].getLatLng();
+                    const p2 = alama[1].getLatLng();
+                    mstari = L.polyline([p1, p2], {color: 'red', weight: 4}).addTo(map);
+                    const km = hesabuKm(p1.lat, p1.lng, p2.lat, p2.lng);
+                    document.getElementById("umbali_km").value = km;
+                    document.getElementById("umbali_display").innerText = `Umbali wa Barabara (Kadirio): ${km} km`;
+                }
+            });
+
+            function futaAlama() {
+                alama.forEach(m => map.removeLayer(m));
+                alama = [];
+                if (mstari) map.removeLayer(mstari);
+                document.getElementById("umbali_km").value = "";
+                document.getElementById("umbali_display").innerText = "Umbali Uliopimwa: 0.0 km";
+            }
+
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong> (${n.umbali_km} km)<br>Nauli: Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    umbali_km: parseFloat(document.getElementById("umbali_km").value || 0),
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza majina ya vituo na nauli!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                futaAlama();
+                pakiaAdmin();
+            }
+
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, umbali_km, nauli_tsh) VALUES (?, ?, ?, ?)", (njia.kutoka, njia.kwenda, njia.umbali_km, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+

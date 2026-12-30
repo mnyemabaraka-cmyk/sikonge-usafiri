@@ -1,0 +1,126 @@
+ @app.get("/admin", response_class=HTMLResponse)
+def ukurasa_admin():
+    return """
+    <!DOCTYPE html>
+    <html lang="sw">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Admin - Sikonge Usafiri</title>
+        <style>
+            body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+            .container { max-width: 520px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #e65100; text-align: center; }
+            input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+            button { background: #e65100; color: white; border: none; font-weight: bold; cursor: pointer; }
+            .item { display: flex; justify-content: space-between; align-items: center; background: #fff3e0; padding: 10px; margin-top: 8px; border-radius: 6px; }
+            .btn-futa { width: auto; background: #c62828; padding: 6px 12px; margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>⚙️ Panga Bei & Njia</h1>
+            <p style="text-align:center"><a href="/">⬅️ Rudi Ukurasa Mkuu</a></p>
+            <input type="text" id="kutoka" placeholder="Kutoka wapi?">
+            <input type="text" id="kwenda" placeholder="Kwenda wapi?">
+            <input type="number" id="bei" placeholder="Nauli Tsh">
+            <button onclick="ongezaNjia()">Hifadhi Njia</button>
+            <h3>Orodha ya Njia Zako</h3>
+            <div id="orodha_admin"></div>
+        </div>
+        <script>
+            async function pakiaAdmin() {
+                const r = await fetch("/njia/");
+                const d = await r.json();
+                const div = document.getElementById("orodha_admin");
+                div.innerHTML = "";
+                d.njia.forEach(n => {
+                    div.innerHTML += `<div class="item"><div><strong>${n.kutoka} ➔ ${n.kwenda}</strong><br>Tsh ${n.nauli_tsh.toLocaleString()}</div><button class="btn-futa" onclick="futaNjia(${n.id})">Futa</button></div>`;
+                });
+            }
+            async function ongezaNjia() {
+                const data = {
+                    kutoka: document.getElementById("kutoka").value,
+                    kwenda: document.getElementById("kwenda").value,
+                    nauli_tsh: parseInt(document.getElementById("bei").value || 0)
+                };
+                if (!data.kutoka || !data.kwenda || !data.nauli_tsh) { alert("Jaza zote!"); return; }
+                await fetch("/njia/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+                document.getElementById("kutoka").value = "";
+                document.getElementById("kwenda").value = "";
+                document.getElementById("bei").value = "";
+                pakiaAdmin();
+            }
+            async function futaNjia(id) {
+                if (!confirm("Futa njia hii?")) return;
+                await fetch(`/njia/${id}`, { method: "DELETE" });
+                pakiaAdmin();
+            }
+            pakiaAdmin();
+        </script>
+    </body>
+    </html>
+    """
+
+@app.get("/njia/")
+def pata_njia():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"njia": rows}
+
+@app.post("/njia/")
+def ongeza_njia(njia: NjiaMpya):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("INSERT INTO njia_na_nauli (kutoka, kwenda, nauli_tsh) VALUES (?, ?, ?)", (njia.kutoka, njia.kwenda, njia.nauli_tsh))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imebadilishwa!"}
+
+@app.delete("/njia/{njia_id}")
+def futa_njia(njia_id: int):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("DELETE FROM njia_na_nauli WHERE id = ?", (njia_id,))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": "Imefutwa!"}
+
+@app.post("/tuma-request/")
+def tuma_request(ombi: OmbiLaAbiria):
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM njia_na_nauli WHERE id = ?", (ombi.njia_id,))
+    njia = c.fetchone()
+    if not njia:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Njia haipo")
+    c.execute("INSERT INTO maombi (jina_la_abiria, namba_ya_simu, mahali_alipo, anapokwenda, nauli_tsh, hali, dereva) VALUES (?, ?, ?, ?, ?, ?, ?)", (ombi.jina_la_abiria, ombi.namba_ya_simu, njia["kutoka"], njia["kwenda"], njia["nauli_tsh"], "Inasubiri Dereva", ""))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Sikonge Usafiri: Ombi limetumwa! Nauli ni Tsh {njia['nauli_tsh']:,}."}
+
+@app.get("/maombi-mapya/")
+def ona_maombi():
+    conn = sqlite3.connect("sikonge.db")
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM maombi ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {"maombi": rows}
+
+@app.put("/kubali-request/{ombi_id}")
+def kubali_request(ombi_id: int, jina_la_dereva: str):
+    conn = sqlite3.connect("sikonge.db")
+    c = conn.cursor()
+    c.execute("UPDATE maombi SET hali = ?, dereva = ? WHERE id = ?", (f"Imekubaliwa na dereva {jina_la_dereva}", jina_la_dereva, ombi_id))
+    conn.commit()
+    conn.close()
+    return {"ujumbe": f"Safari imekubaliwa na {jina_la_dereva}!"}
+
