@@ -2,178 +2,75 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎆 Heri ya Mwaka Mpya 2027 — Kutoka kwa Baraka Mnyema</title>
-<meta property="og:title" content="🎆 Kadi Maalum ya Mwaka Mpya 2027!">
-<meta property="og:description" content="Fungua kadi hii kuona pazia likifunguka, 2026 ikiondoka na 2027 ikipanda!">
+<title>Heri ya Mwaka Mpya 2027 — Baraka Mnyema</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
-  body{background:radial-gradient(circle at top,#2a0815,#090d16 75%);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;overflow:hidden}
-  canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
-
-  /* Pazia (Curtains) */
-  .curtain{position:fixed;top:0;width:50.5%;height:100%;z-index:50;transition:transform 2.2s cubic-bezier(0.77,0,0.175,1);background:repeating-linear-gradient(90deg,#7f1d1d 0px,#b91c1c 22px,#450a0a 44px);box-shadow:inset 0 0 60px rgba(0,0,0,0.85);display:flex;align-items:center}
-  .curtain-left{left:0;border-right:4px solid #fbbf24;justify-content:flex-end}
-  .curtain-right{right:0;border-left:4px solid #fbbf24;justify-content:flex-start}
-  .curtain.open-left{transform:translateX(-102%)}
-  .curtain.open-right{transform:translateX(102%)}
-  .curtain-crest{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);z-index:51;background:#0f172a;border:2px solid #fbbf24;color:#fde047;padding:12px 24px;border-radius:50px;font-weight:800;font-size:16px;letter-spacing:1px;box-shadow:0 0 30px rgba(251,191,36,0.6);transition:opacity 0.8s ease}
-
-  /* Uhuishaji wa 2026 kudondoka na 2027 kupanda */
-  .year-stage{position:relative;height:74px;margin:6px auto 12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-  .year-2026{position:absolute;font-size:56px;font-weight:900;color:#94a3b8;letter-spacing:3px;animation:drop2026 1.6s ease-in forwards;animation-delay:2.1s}
-  .year-2027{position:absolute;font-size:60px;font-weight:900;background:linear-gradient(180deg,#fef08a,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:3px;transform:translateY(90px);opacity:0;animation:rise2027 1.6s cubic-bezier(0.22,1,0.36,1) forwards;animation-delay:2.6s;filter:drop-shadow(0 4px 16px rgba(239,68,68,0.6))}
-
-  @keyframes drop2026{
-    0%{transform:translateY(0) rotate(0deg);opacity:1}
-    30%{transform:translateY(-8px) rotate(-3deg);opacity:1}
-    100%{transform:translateY(110px) rotate(14deg);opacity:0}
-  }
-  @keyframes rise2027{
-    0%{transform:translateY(90px) scale(0.8);opacity:0}
-    70%{transform:translateY(-6px) scale(1.06);opacity:1}
-    100%{transform:translateY(0) scale(1);opacity:1}
-  }
-
-  .card{position:relative;z-index:2;background:rgba(15,23,42,0.84);backdrop-filter:blur(10px);border:1.5px solid rgba(239,68,68,0.55);border-radius:20px;padding:28px 20px;max-width:460px;width:100%;box-shadow:0 15px 45px rgba(220,38,38,0.35)}
-  .badge{display:inline-block;background:linear-gradient(90deg,#dc2626,#ef4444);color:#fff;font-weight:800;padding:6px 16px;border-radius:50px;font-size:12px;margin-bottom:8px;box-shadow:0 0 15px rgba(239,68,68,0.6)}
-  h1{font-size:23px;color:#fde047;margin-bottom:8px;line-height:1.3}
-  p{color:#f1f5f9;font-size:14.5px;line-height:1.6;margin-bottom:16px}
-  .timer{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
-  .box{background:rgba(15,23,42,0.92);border:1px solid rgba(239,68,68,0.5);border-radius:12px;padding:11px 6px}
-  .num{font-size:26px;font-weight:800;color:#ff4d4d;display:block}
-  .lbl{font-size:11px;color:#cbd5e1;text-transform:uppercase}
-  .sender{margin-top:15px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.15);font-size:13.5px;color:#cbd5e1}
-  .btn{display:inline-block;margin-top:15px;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:13px 20px;border-radius:10px;font-size:14.5px;width:100%;box-shadow:0 4px 15px rgba(37,211,102,0.4)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:radial-gradient(circle at top,#2a0815,#090d16 75%);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;overflow-x:hidden}
+canvas#fx{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.curtain{position:fixed;top:0;width:50.5%;height:100%;z-index:50;transition:transform 2.2s ease;background:repeating-linear-gradient(90deg,#7f1d1d 0px,#b91c1c 22px,#450a0a 44px)}
+.curtain-left{left:0;border-right:4px solid #fbbf24}.curtain-right{right:0;border-left:4px solid #fbbf24}
+.open-left{transform:translateX(-102%)}.open-right{transform:translateX(102%)}
+.crest{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);z-index:51;background:#0f172a;border:2px solid #fbbf24;color:#fde047;padding:12px 22px;border-radius:50px;font-weight:800;transition:opacity 0.8s}
+.year-stage{position:relative;height:64px;margin:4px auto 8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.y26{position:absolute;font-size:48px;font-weight:900;color:#94a3b8;animation:drop26 1.5s ease-in forwards 2s}
+.y27{position:absolute;font-size:52px;font-weight:900;color:#fde047;transform:translateY(90px);opacity:0;animation:rise27 1.5s ease-out forwards 2.5s}
+@keyframes drop26{to{transform:translateY(110px) rotate(12deg);opacity:0}}
+@keyframes rise27{to{transform:translateY(0);opacity:1}}
+.card{position:relative;z-index:2;background:rgba(15,23,42,0.88);border:1.5px solid rgba(239,68,68,0.55);border-radius:20px;padding:20px 16px;max-width:440px;width:100%}
+.badge{display:inline-block;background:#dc2626;color:#fff;font-weight:800;padding:5px 14px;border-radius:50px;font-size:12px;margin-bottom:6px}
+h1{font-size:20px;color:#fde047;margin-bottom:6px}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.box{background:#0f172a;border:1px solid rgba(239,68,68,0.5);border-radius:10px;padding:8px 4px}
+.num{font-size:22px;font-weight:800;color:#ff4d4d;display:block}.lbl{font-size:10px;color:#cbd5e1}
+.wheel-wrap{position:relative;width:220px;height:220px;margin:10px auto}
+.pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid #fde047;z-index:10}
+canvas#wheel{width:100%;height:100%;border-radius:50%;border:4px solid #fde047;transition:transform 4.2s cubic-bezier(0.15,0.85,0.2,1)}
+.spin-btn{background:linear-gradient(90deg,#f59e0b,#dc2626);color:#fff;border:none;padding:11px;border-radius:50px;font-size:15px;font-weight:800;cursor:pointer;margin-top:6px;width:100%}
+.prize-box{display:none;margin-top:10px;background:rgba(34,197,94,0.2);border:1px solid #22c55e;padding:10px;border-radius:10px;color:#fde047;font-weight:700}
+.btn{display:inline-block;margin-top:12px;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:10px;font-size:14px;width:100%}
 </style>
 </head>
 <body>
-<!-- Pazia la Kufunguka -->
-<div class="curtain curtain-left" id="cLeft"></div>
-<div class="curtain curtain-right" id="cRight"></div>
-<div class="curtain-crest" id="cBadge">✨ KADI MAALUM YA 2027 ✨</div>
-
+<div class="curtain curtain-left" id="cL"></div><div class="curtain curtain-right" id="cR"></div>
+<div class="crest" id="cB">KADI MAALUM YA 2027</div>
 <canvas id="fx"></canvas>
 <div class="card">
-  <div class="badge" id="badge">⏳ TUNAELEKEA MWAKA MPYA</div>
-  
-  <div class="year-stage">
-    <div class="year-2026">2026</div>
-    <div class="year-2027">2027</div>
-  </div>
-
-  <h1 id="title">Kwaheri 2026, Karibu 2027! 🎆</h1>
-  <p id="msg">Nakutakia baraka tele, afya njema, amani, na mafanikio makubwa katika mwaka mpya wa <b>2027</b>. Mungu akufungulie milango mipya ya heri!</p>
-  
+  <div class="badge" id="badge">TUNAELEKEA MWAKA MPYA</div>
+  <div class="year-stage"><div class="y26">2026</div><div class="y27">2027</div></div>
+  <h1 id="title">Kwaheri 2026, Karibu 2027!</h1>
+  <p style="font-size:13.5px;color:#e2e8f0">Nakutakia baraka tele, afya njema, na mafanikio makubwa mwaka <b>2027</b>!</p>
   <div class="timer" id="timer">
     <div class="box"><span class="num" id="d">00</span><span class="lbl">Siku</span></div>
     <div class="box"><span class="num" id="h">00</span><span class="lbl">Saa</span></div>
     <div class="box"><span class="num" id="m">00</span><span class="lbl">Dakika</span></div>
     <div class="box"><span class="num" id="s">00</span><span class="lbl">Sekunde</span></div>
   </div>
-
-  <div class="sender">Imetumwa kwa upendo na:<br><strong style="color:#fde047;font-size:16px">Baraka Phesto Mnyema — Sikonge</strong></div>
-  <a class="btn" id="waBtn" href="#">📲 Tuma Kadi Hii WhatsApp kwa Ndugu & Marafiki</a>
+  <div style="border-top:1px solid rgba(255,255,255,0.15);padding-top:12px;margin-top:10px">
+    <div style="font-weight:800;color:#fde047;font-size:14px">Zungusha Gurudumu Upate Zawadi Yako!</div>
+    <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="300" height="300"></canvas></div>
+    <button class="spin-btn" id="spinBtn" onclick="spinWheel()">Zungusha Gurudumu la Zawadi</button>
+    <div class="prize-box" id="prizeBox"></div>
+  </div>
+  <div style="margin-top:12px;font-size:13px;color:#cbd5e1">Imetumwa na: <strong style="color:#fde047">Baraka Phesto Mnyema</strong></div>
+  <a class="btn" id="waBtn" href="#">Tuma Kadi & Zawadi Yako WhatsApp</a>
 </div>
-
 <script>
-// Fungua pazia mara tu ukurasa ukifunguka
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    document.getElementById("cBadge").style.opacity = "0";
-    document.getElementById("cLeft").classList.add("open-left");
-    document.getElementById("cRight").classList.add("open-right");
-  }, 600);
-});
-
-const target = new Date("2027-01-01T00:00:00+03:00").getTime();
-
-function updateCountdown(){
-  const now = new Date().getTime();
-  const diff = target - now;
-  if(diff <= 0){
-    document.getElementById("badge").innerText = "🎉 KARIBU MWAKA 2027!";
-    document.getElementById("title").innerText = "HERI YA MWAKA MPYA 2027! 🥳🎆";
-    document.getElementById("timer").innerHTML = "<div style='grid-column:span 4;font-size:21px;font-weight:800;color:#fde047;padding:14px'>✨ TUMEUONA MWAKA 2027! ✨</div>";
-    return;
-  }
-  const d = Math.floor(diff / (1000*60*60*24));
-  const h = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
-  const m = Math.floor((diff % (1000*60*60)) / (1000*60));
-  const s = Math.floor((diff % (1000*60)) / 1000);
-  document.getElementById("d").innerText = String(d).padStart(2,'0');
-  document.getElementById("h").innerText = String(h).padStart(2,'0');
-  document.getElementById("m").innerText = String(m).padStart(2,'0');
-  document.getElementById("s").innerText = String(s).padStart(2,'0');
-}
-setInterval(updateCountdown, 1000);
-updateCountdown();
-
-const shareText = encodeURIComponent("🎆 Nimekutumia kadi maalum ya Mwaka Mpya 2027! Fungua uone pazia likifunguka: " + window.location.href);
-document.getElementById("waBtn").href = "https://" + "wa.me/?text=" + shareText;
-
-// Miripuko mingi nyekundu + Barafu inayoshuka
-const c = document.getElementById("fx"), ctx = c.getContext("2d");
-function resize(){ c.width = window.innerWidth; c.height = window.innerHeight; }
-window.addEventListener("resize", resize);
-resize();
-
-let parts = [];
-let snow = Array.from({length: 120}, () => ({
-  x: Math.random() * c.width,
-  y: Math.random() * c.height,
-  r: Math.random() * 3.2 + 1.2,
-  vy: Math.random() * 1.5 + 0.6,
-  vx: (Math.random() - 0.5) * 0.7
-}));
-
-function burst(){
-  const x = Math.random() * c.width;
-  const y = Math.random() * (c.height * 0.65);
-  const reds = ["#ff0000", "#ff1e1e", "#ff4d4d", "#dc2626", "#f43f5e", "#fde047"];
-  const count = 65;
-  for(let i = 0; i < count; i++){
-    const ang = (Math.PI * 2 * i) / count + (Math.random() * 0.1);
-    const spd = Math.random() * 6 + 1.5;
-    const col = reds[Math.floor(Math.random() * reds.length)];
-    parts.push({x, y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, alpha: 1, col, size: Math.random()*2.5 + 1.8});
-  }
-}
-
-setTimeout(() => { burst(); setTimeout(burst, 250); }, 1800);
-setInterval(burst, 450);
-
-function anim(){
-  ctx.fillStyle = "rgba(9, 13, 22, 0.2)";
-  ctx.fillRect(0, 0, c.width, c.height);
-
-  ctx.globalAlpha = 0.85;
-  ctx.fillStyle = "#ffffff";
-  snow.forEach(s => {
-    s.y += s.vy;
-    s.x += s.vx;
-    if(s.y > c.height){ s.y = -5; s.x = Math.random() * c.width; }
-    if(s.x > c.width) s.x = 0;
-    if(s.x < 0) s.x = c.width;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  for(let i = parts.length - 1; i >= 0; i--){
-    const p = parts[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vy += 0.045;
-    p.alpha -= 0.015;
-    if(p.alpha <= 0){ parts.splice(i, 1); continue; }
-    ctx.globalAlpha = p.alpha;
-    ctx.fillStyle = p.col;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  requestAnimationFrame(anim);
-}
-anim();
-</script>
-</body></html>
+window.addEventListener("load",()=>{setTimeout(()=>{document.getElementById("cB").style.opacity="0";document.getElementById("cL").classList.add("open-left");document.getElementById("cR").classList.add("open-right")},600)});
+const target=new Date("2027-01-01T00:00:00+03:00").getTime();
+function upd(){const diff=target-Date.now();if(diff<=0){document.getElementById("badge").innerText="KARIBU MWAKA 2027!";document.getElementById("title").innerText="HERI YA MWAKA MPYA 2027!";document.getElementById("timer").innerHTML="<div style='grid-column:span 4;font-size:18px;font-weight:800;color:#fde047;padding:8px'>TUMEUONA MWAKA 2027!</div>";return}
+document.getElementById("d").innerText=String(Math.floor(diff/86400000)).padStart(2,'0');document.getElementById("h").innerText=String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');document.getElementById("m").innerText=String(Math.floor((diff%3600000)/60000)).padStart(2,'0');document.getElementById("s").innerText=String(Math.floor((diff%60000)/1000)).padStart(2,'0')}
+setInterval(upd,1000);upd();
+function setWa(t){const m=t?t+" "+location.href:"Nimekutumia kadi ya Mwaka Mpya 2027 & Gurudumu la Zawadi! Fungua: "+location.href;document.getElementById("waBtn").href="https://"+"wa.me/?text="+encodeURIComponent(m)}
+setWa("");
+const prizes=["Upendo","Ucheshi","Huruma","Kuthaminiwa Kesho","Kutolewa Out Kesho","Baraka za 2027"];
+const cols=["#dc2626","#16a34a","#d97706","#2563eb","#9333ea","#e11d48"];
+const wc=document.getElementById("wheel"),wctx=wc.getContext("2d"),arc=(Math.PI*2)/prizes.length;
+prizes.forEach((l,i)=>{const a=i*arc;wctx.beginPath();wctx.fillStyle=cols[i];wctx.moveTo(150,150);wctx.arc(150,150,148,a,a+arc);wctx.fill();wctx.save();wctx.translate(150,150);wctx.rotate(a+arc/2);wctx.textAlign="right";wctx.fillStyle="#fff";wctx.font="bold 13px Arial";wctx.fillText(l,136,5);wctx.restore()});
+let deg=0;
+function spinWheel(){const b=document.getElementById("spinBtn");b.disabled=true;deg+=Math.floor(Math.random()*360)+1800;wc.style.transform=`rotate(${deg}deg)`;setTimeout(()=>{const idx=Math.floor(((360-(deg%360)+270)%360)/(360/prizes.length))%prizes.length;const won=prizes[idx];const p=document.getElementById("prizeBox");p.style.display="block";p.innerHTML=`Hongera! Zawadi yako ni:<br><span style="font-size:19px;color:#fff">${won}</span>`;setWa(`Nimezungusha gurudumu la 2027 la Baraka Mnyema na nimeshinda: *${won}*! Zungusha lako:`);burst();b.disabled=false;b.innerText="Zungusha Tena"},4300)}
+const c=document.getElementById("fx"),ctx=c.getContext("2d");function rsz(){c.width=innerWidth;c.height=innerHeight}addEventListener("resize",rsz);rsz();
+let parts=[],snow=Array.from({length:110},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*3+1.2,vy:Math.random()*1.4+0.6,vx:(Math.random()-0.5)*0.7}));
+function burst(){const x=Math.random()*c.width,y=Math.random()*(c.height*0.6),reds=["#ff0000","#ff1e1e","#ff4d4d","#dc2626","#fde047"];for(let i=0;i<60;i++){const a=(Math.PI*2*i)/60,s=Math.random()*5.5+1.5;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,alpha:1,col:reds[Math.floor(Math.random()*reds.length)],size:Math.random()*2.5+1.5})}}
+setTimeout(()=>{burst();setTimeout(burst,250)},1800);setInterval(burst,500);
+function anim(){ctx.fillStyle="rgba(9,13,22,0.22)";ctx.fillRect(0,0,c.width,c.height);ctx.globalAlpha=0.85;ctx.fillStyle="#fff";snow.forEach(s=>{s.y+=s.vy;s.x+=s.vx;if(s.y>c.height){s.y=-5;s.x=Math.random()*c.width}ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.045;p.alpha-=0.015;if(p.alpha<=0){parts.splice(i,1);continue}ctx.globalAlpha=p.alpha;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}requestAnimationFrame(anim)}anim();
+</script></body></html>
