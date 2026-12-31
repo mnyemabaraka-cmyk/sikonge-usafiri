@@ -477,3 +477,9 @@ def get_sitemap():
 def kadi_2027():
     with open("2027.html", "r", encoding="utf-8") as f:
         return f.read()
+
+
+
+@app.get("/picha")
+def get_picha():
+    return FileResponse("baraka.jpg")
