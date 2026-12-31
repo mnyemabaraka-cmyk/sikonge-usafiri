@@ -468,3 +468,7 @@ def acc_req(oid: int, simu: str, x_pin: str = Header(default="")):
     c.execute("UPDATE maombi SET hali = %s, dereva = %s WHERE id = %s", (f"Imekubaliwa na {taarifa_dereva}", taarifa_dereva, oid))
     conn.commit(); c.close(); conn.close()
     return {"ujumbe": f"Safari imekabidhiwa kwa {d['jina']}!"}
+
+@app.get("/sitemap.xml")
+def get_sitemap():
+    return FileResponse("sitemap.xml", media_type="application/xml")
