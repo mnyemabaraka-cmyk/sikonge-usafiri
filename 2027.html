@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎆 Heri ya Mwaka Mpya 2027 — Kutoka kwa Baraka Mnyema</title>
+<meta property="og:title" content="🎆 Kadi Maalum ya Mwaka Mpya 2027!">
+<meta property="og:description" content="Bonyeza link hii kuona muda uliobaki kuingia 2027 na ujumbe wako maalum wa Mwaka Mpya!">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+  body{background:radial-gradient(circle at top,#1e1b4b,#090d16);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;overflow-x:hidden}
+  canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .card{position:relative;z-index:2;background:rgba(30,41,59,0.85);backdrop-filter:blur(10px);border:1px solid rgba(250,204,21,0.35);border-radius:20px;padding:30px 22px;max-width:460px;width:100%;box-shadow:0 15px 40px rgba(0,0,0,0.6)}
+  .badge{display:inline-block;background:linear-gradient(90deg,#f59e0b,#eab308);color:#0f172a;font-weight:800;padding:6px 16px;border-radius:50px;font-size:13px;margin-bottom:14px}
+  h1{font-size:28px;color:#fde047;margin-bottom:10px;line-height:1.3}
+  p{color:#e2e8f0;font-size:15px;line-height:1.6;margin-bottom:20px}
+  .timer{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+  .box{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px 6px}
+  .num{font-size:28px;font-weight:800;color:#22c55e;display:block}
+  .lbl{font-size:11px;color:#94a3b8;text-transform:uppercase}
+  .sender{margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,0.12);font-size:14px;color:#cbd5e1}
+  .btn{display:inline-block;margin-top:18px;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:10px;font-size:15px;width:100%}
+</style>
+</head>
+<body>
+<canvas id="fw"></canvas>
+<div class="card">
+  <div class="badge" id="badge">⏳ TUNAELEKEA 2027</div>
+  <h1 id="title">Heri ya Mwaka Mpya 2027! 🎆</h1>
+  <p id="msg">Nakutakia baraka tele, afya njema, amani, na mafanikio makubwa katika mwaka mpya wa <b>2027</b>. Mungu akufungulie milango mipya ya heri!</p>
+  
+  <div class="timer" id="timer">
+    <div class="box"><span class="num" id="d">00</span><span class="lbl">Siku</span></div>
+    <div class="box"><span class="num" id="h">00</span><span class="lbl">Saa</span></div>
+    <div class="box"><span class="num" id="m">00</span><span class="lbl">Dakika</span></div>
+    <div class="box"><span class="num" id="s">00</span><span class="lbl">Sekunde</span></div>
+  </div>
+
+  <div class="sender">Imetumwa kwa upendo na:<br><strong style="color:#fde047;font-size:16px">Baraka Phesto Mnyema — Sikonge</strong></div>
+  <a class="btn" id="waBtn" href="#">📲 Tuma Kadi Hii WhatsApp kwa Ndugu & Marafiki</a>
+</div>
+
+<script>
+const target = new Date("2027-01-01T00:00:00+03:00").getTime();
+let celebrating = false;
+
+function updateCountdown(){
+  const now = new Date().getTime();
+  const diff = target - now;
+  if(diff <= 0){
+    document.getElementById("badge").innerText = "🎉 KARIBU MWAKA 2027!";
+    document.getElementById("title").innerText = "HERI YA MWAKA MPYA 2027! 🥳🎆";
+    document.getElementById("timer").innerHTML = "<div style='grid-column:span 4;font-size:22px;font-weight:800;color:#22c55e;padding:15px'>✨ TUMEUONA MWAKA 2027! ✨</div>";
+    celebrating = true;
+    return;
+  }
+  const d = Math.floor(diff / (1000*60*60*24));
+  const h = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+  const m = Math.floor((diff % (1000*60*60)) / (1000*60));
+  const s = Math.floor((diff % (1000*60)) / 1000);
+  document.getElementById("d").innerText = String(d).padStart(2,'0');
+  document.getElementById("h").innerText = String(h).padStart(2,'0');
+  document.getElementById("m").innerText = String(m).padStart(2,'0');
+  document.getElementById("s").innerText = String(s).padStart(2,'0');
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+const shareText = encodeURIComponent("🎆 Nimekutumia kadi maalum ya Mwaka Mpya 2027! Fungua hapa uone muda uliobaki: https://onrender.com");
+document.getElementById("waBtn").href = "https://wa.me" + shareText;
+
+// Fataki (Fireworks)
+const c = document.getElementById("fw"), ctx = c.getContext("2d");
+c.width = window.innerWidth; c.height = window.innerHeight;
+let parts = [];
+function burst(){
+  const x = Math.random()*c.width, y = Math.random()*(c.height*0.5);
+  const colors = ["#fde047","#22c55e","#38bdf8","#f43f5e","#a855f7"];
+  const col = colors[Math.floor(Math.random()*colors.length)];
+  for(let i=0;i<35;i++){
+    const ang = (Math.PI*2*i)/35, spd = Math.random()*4+1.5;
+    parts.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,alpha:1,col});
+  }
+}
+setInterval(burst, 1200);
+function anim(){
+  ctx.fillStyle = "rgba(9,13,22,0.22)";
+  ctx.fillRect(0,0,c.width,c.height);
+  parts.forEach((p,i)=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; p.alpha-=0.018;
+    ctx.globalAlpha = Math.max(0,p.alpha);
+    ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(p.x,p.y,2.5,0,Math.PI*2); ctx.fill();
+    if(p.alpha<=0) parts.splice(i,1);
+  });
+  requestAnimationFrame(anim);
+}
+anim();
+</script>
+</body></html>

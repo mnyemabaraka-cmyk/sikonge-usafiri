@@ -472,3 +472,8 @@ def acc_req(oid: int, simu: str, x_pin: str = Header(default="")):
 @app.get("/sitemap.xml")
 def get_sitemap():
     return FileResponse("sitemap.xml", media_type="application/xml")
+
+@app.get("/2027", response_class=HTMLResponse)
+def kadi_2027():
+    with open("2027.html", "r", encoding="utf-8") as f:
+        return f.read()
